@@ -1,3 +1,15 @@
 .tableScroll {
   overflow-x: auto;
 }
+
+/* Wide enough for the retire confirmation, so no column moves when it opens. */
+@media not (max-width: 60rem) {
+  .actions {
+    width: 10rem;
+  }
+}
+
+/* A date broken over two lines is hard to read. */
+.createdDate {
+  white-space: nowrap;
+}

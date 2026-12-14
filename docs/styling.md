@@ -15,7 +15,7 @@ One shared theme for the whole app. Uses CSS Modules and CSS variables, with no 
 
 ## Tables
 
-On narrow screens every table stacks each row into a card (`base.css`). Give each data cell a `data-label` with its column name; the row header is the card's title.
+Column headers and values are centered. On narrow screens every table stacks each row into a card (`base.css`). Give each data cell a `data-label` with its column name; the row header is the card's title.
 
 ## Checks
 
