@@ -30,7 +30,7 @@ test('retires after confirmation, as an operator', async ({ page }) => {
   const request = await sent
   expect(request.method()).toBe('PATCH')
   expect(request.postDataJSON()).toEqual({ status: 'RETIRED' })
-  expect((await request.allHeaders())['requesting-operator-id']).toBe('1')
+  expect((await request.allHeaders())['requesting-user-id']).toBe('1')
   await expect(page.getByText('PAY_IN_4 was retired.')).toBeVisible()
   await expect(listedCodes(page)).toHaveText(['MONTHS_12', 'MONTHS_3', 'MONTHS_6'])
 })

@@ -33,7 +33,7 @@ test('sends the sign-in cookie and no operator header for public data', async ({
 
   const headers = await (await answered).request().allHeaders()
   expect(headers.cookie).toContain('session=test')
-  expect(headers['requesting-operator-id']).toBeUndefined()
+  expect(headers['requesting-user-id']).toBeUndefined()
 })
 
 test('says when there are no plans', async ({ page }) => {

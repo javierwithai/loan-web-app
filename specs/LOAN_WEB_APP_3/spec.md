@@ -234,5 +234,9 @@ Editing or deleting plans, quotes, payment schedules, usage or revenue figures, 
 
 ## Changes
 
+- 2026-12-14: the caller header is now `Requesting-User-Id` instead of `Requesting-Operator-Id`. The backend spec above
+  is left as received. The app only sends it locally, standing in for the gateway. Assumed unchanged: it is a number,
+  and operator operations still answer 403 to anyone who is not an operator.
+
 - 2026-12-14: the product name was replaced throughout, including in the backend spec above: the context path is now
   `/loan-app` and the backend ticket `LOAN_APP-2` (LOAN_WEB_APP_6).

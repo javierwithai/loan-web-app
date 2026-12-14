@@ -21,7 +21,7 @@
 8. Test to 100% coverage, run `npm run verify`, check in a browser and record the QA results.
 
 ## Decisions so far
-- A gateway reads the cookie token and sets `Requesting-Operator-Id`; the app never reads the token.
+- A gateway reads the cookie token and sets `Requesting-User-Id`; the app never reads the token.
 - Locally the app sends operator 1 from a development-only variable.
 - USD, English, no new dependencies, built against mocks while the backend is in progress.
 - Local backend assumed at `http://localhost:8080/loan-app`, reached through a Vite dev proxy.
