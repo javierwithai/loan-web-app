@@ -13,8 +13,15 @@ The user provides a backend spec for a feature, and we implement the frontend fo
 3. Every change ships with unit tests. Unit tests use mocks and never call a real backend.
 4. Configuration that differs between environments comes from environment variables, never from hardcoded values.
 5. Never commit secrets. Every `VITE_` variable is visible to anyone who opens the app.
-6. A ticket is done only when it meets the Definition of Done in the QA guide.
-7. Report results honestly: say what was run, what failed and what was skipped.
+6. Report results honestly: say what was run, what failed and what was skipped.
+
+## A task is not completed until
+
+1. All unit tests pass.
+2. Coverage is 100% for lines and branches (functions and statements too).
+3. Sonar detects nothing: zero open issues, zero hotspots to review, quality gate passed.
+
+`npm run verify` checks all three, plus lint and build. If any part cannot be run, the task is not completed: say so and mark the ticket `Blocked`. The full Definition of Done is in the QA guide.
 
 ## Guides
 
@@ -25,16 +32,18 @@ Read all of these; each one is part of these instructions.
 - Unit testing: @testing.md
 - QA: @qa.md
 - Environments: @environments.md
+- Sonar: @sonar.md
 
 ## Commands
-
-Available now:
 
 | Command | Purpose |
 | --- | --- |
 | `npm run dev` | Start the dev server |
-| `npm run build` | Type-check and build for production |
+| `npm run test` / `test:watch` | Run unit tests |
+| `npm run test:coverage` | Run unit tests and enforce 100% coverage |
 | `npm run lint` | Lint with Oxlint |
-| `npm run preview` | Serve the production build locally |
-
-The testing and environment guides describe more scripts that are **not set up yet**. Update this table when they are added.
+| `npm run typecheck` | Type-check |
+| `npm run build` / `build:qa` / `build:staging` | Build for production, QA or staging |
+| `npm run preview` | Serve the last build locally |
+| `npm run sonar` | Run the Sonar analysis (needs `SONAR_TOKEN`) |
+| `npm run verify` | Lint, coverage, build and Sonar: run before closing any task |
