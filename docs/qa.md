@@ -2,11 +2,12 @@
 
 ## Automated gate
 
-All must pass before a ticket is `Done`:
+All must pass before a ticket is `Done`. `npm run verify` runs them in order:
 
 1. `npm run lint`
-2. `npm run build` (includes the type check)
-3. `npm run test` (once set up, see the testing guide)
+2. `npm run test:coverage` (100%)
+3. `npm run build` (includes the type check)
+4. `npm run sonar` (nothing detected)
 
 ## Manual checks
 
@@ -37,6 +38,8 @@ Record steps to reproduce, expected result, actual result, environment and sever
 
 - [ ] Acceptance criteria met
 - [ ] Unit tests with mocks written and passing
+- [ ] 100% line and branch coverage
+- [ ] Sonar detects nothing
 - [ ] Automated gate passes
 - [ ] QA results recorded
 - [ ] Docs and `.env.example` updated if affected
