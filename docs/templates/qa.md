@@ -11,6 +11,7 @@ Data: mocked / real
 | lint | |
 | test:coverage (100%) | |
 | build | |
+| security (no findings) | |
 | sonar (nothing detected) | |
 
 ## Manual checks
