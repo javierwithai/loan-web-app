@@ -1,0 +1,7 @@
+# Default Gitleaks rules. Only generated, untracked output is skipped.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Generated output and installed dependencies"
+paths = ['''(^|/)(node_modules|dist|coverage|\.scannerwork)/''']
