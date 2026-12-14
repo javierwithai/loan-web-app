@@ -1,0 +1,27 @@
+# Local rules for cases the registry rulesets miss in this project.
+rules:
+  - id: unsanitized-dangerously-set-inner-html
+    languages: [typescript]
+    severity: ERROR
+    message: Sanitize HTML with DOMPurify.sanitize() directly in dangerouslySetInnerHTML.
+    paths:
+      include: ['*.tsx', '*.jsx']
+    patterns:
+      - pattern: '<$EL dangerouslySetInnerHTML={{ __html: $HTML }} />'
+      - pattern-not: '<$EL dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(...) }} />'
+
+  - id: unsanitized-dom-html-write
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Writing HTML strings into the DOM allows script injection. Render with React or sanitize.
+    patterns:
+      - pattern-either:
+          - pattern: $EL.innerHTML = $HTML
+          - pattern: $EL.outerHTML = $HTML
+          - pattern: $EL.insertAdjacentHTML($POSITION, $HTML)
+          - pattern: document.write($HTML)
+      - pattern-not: $EL.innerHTML = DOMPurify.sanitize(...)
+      - pattern-not: $EL.innerHTML = ""
+    paths:
+      # Tests set up their own fixed markup.
+      exclude: ['*.test.ts', '*.test.tsx']
