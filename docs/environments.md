@@ -17,8 +17,15 @@ The QA, staging and production URLs in the `.env.*` files are placeholders (`*.i
 | Name | Purpose |
 | --- | --- |
 | `VITE_APP_ENV` | Environment name |
-| `VITE_API_BASE_URL` | Backend base URL |
+| `VITE_API_BASE_URL` | Backend base URL, including the `/loan-app` context path |
 | `VITE_ENABLE_MOCKS` | `true` to serve mocked API responses in the browser |
+| `VITE_DEV_OPERATOR_ID` | Optional, development and test only: sent as `Requesting-Operator-Id` in place of the gateway |
+
+## Sign-in and the local backend
+
+Sign-in is a cookie holding a token. A gateway in QA, staging and production reads it and sets the operator header; the app sends the cookie and never reads it.
+
+In development the dev server proxies `/loan-app` to `http://localhost:8080`. To use the real local backend instead of mocks, put `VITE_ENABLE_MOCKS=false` in `.env.development.local`.
 
 ## Rules
 

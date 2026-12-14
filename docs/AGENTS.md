@@ -24,6 +24,10 @@ The user provides a backend spec for a feature, and we implement the frontend fo
 
 `npm run verify` checks all four, plus lint and build. If any part cannot be run, the task is not completed: say so and mark the ticket `Blocked`. The full Definition of Done is in the QA guide.
 
+## Open questions
+
+Unanswered questions live in [OPEN_QUESTIONS.md](../OPEN_QUESTIONS.md). Check it before planning a ticket, add new ones there, and record answers in it.
+
 ## Guides
 
 Read all of these; each one is part of these instructions.
