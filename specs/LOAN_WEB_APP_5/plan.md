@@ -1,4 +1,4 @@
-# AFFIRM_WEB_APP_5: plan
+# LOAN_WEB_APP_5: plan
 
 ## Open questions
 

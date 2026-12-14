@@ -1,4 +1,4 @@
-# AFFIRM_WEB_APP_1: Testing, environments and Sonar setup
+# LOAN_WEB_APP_1: Testing, environments and Sonar setup
 
 Status: Done
 Created: 2026-12-14

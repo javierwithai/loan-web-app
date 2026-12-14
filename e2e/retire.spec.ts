@@ -2,7 +2,7 @@ import { resetPlans } from '../src/mocks/handlers/paymentPlans'
 import { examplePlans, expect, listedCodes, openPanel, problem, test } from './fixtures'
 import type { Page } from '@playwright/test'
 
-const PLAN_URL = '**/affirm-app/v1/payment-plans/1'
+const PLAN_URL = '**/loan-app/v1/payment-plans/1'
 
 async function askToRetire(page: Page) {
   await openPanel(page)

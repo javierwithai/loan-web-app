@@ -5,7 +5,7 @@ import { createPaymentPlanHandlers, resetPlans } from '../src/mocks/handlers/pay
 
 export { examplePlans, expect }
 
-export const PLANS_URL = '**/affirm-app/v1/payment-plans'
+export const PLANS_URL = '**/loan-app/v1/payment-plans'
 
 /** A Problem Details answer, to force an error from the backend. */
 export function problem(status: number, code: string, detail: string, errors?: unknown[]) {
@@ -18,8 +18,8 @@ export function problem(status: number, code: string, detail: string, errors?: u
 
 // Serves the API with the same mock handlers the unit tests use.
 async function serveMockApi(page: Page, baseURL: string) {
-  const handlers = createPaymentPlanHandlers(`${baseURL}/affirm-app`)
-  await page.route('**/affirm-app/v1/**', async (route) => {
+  const handlers = createPaymentPlanHandlers(`${baseURL}/loan-app`)
+  await page.route('**/loan-app/v1/**', async (route) => {
     const request = route.request()
     const headers = Object.entries(await request.allHeaders()).filter(([n]) => !n.startsWith(':'))
     const response = await getResponse(

@@ -1,4 +1,4 @@
-# AFFIRM_WEB_APP_3: Payment plans operator panel
+# LOAN_WEB_APP_3: Payment plans operator panel
 
 Status: In QA
 Created: 2026-12-14
@@ -9,7 +9,7 @@ Created: 2026-12-14
 
 Ticket state: IN_PROGRESS
 
-# AFFIRM_APP-2: Payment plans
+# LOAN_APP-2: Payment plans
 
 Type: feature, backend ticket. It is feature 1 of `specs/ROADMAP.md`.
 
@@ -104,7 +104,7 @@ later tickets reuse.
 * A screen to manage plans (the webapp project).
 
 ## Examples
-Paths are shown without the context path (`/affirm-app` locally). Amounts are in cents. `createdAt` comes from the clock.
+Paths are shown without the context path (`/loan-app` locally). Amounts are in cents. `createdAt` comes from the clock.
 Messages in `errors` are for humans and may change.
 
 The plan used in the examples is `PAY_IN_4` (id 1): `{ "id": 1, "code": "PAY_IN_4", "name": "Pay in 4", "installments": 4,
@@ -119,7 +119,7 @@ The plan used in the examples is `PAY_IN_4` (id 1): `{ "id": 1, "code": "PAY_IN_
    { "code": "PAY_IN_4", "name": "Pay in 4", "installments": 4, "frequency": "BIWEEKLY",
      "aprBasisPoints": 0, "minAmount": 5000, "maxAmount": 100000 }
    ```
-   Response: `201`, header `Location: /affirm-app/v1/payment-plans/1`, and the plan above as the body.
+   Response: `201`, header `Location: /loan-app/v1/payment-plans/1`, and the plan above as the body.
 
 2. **Invalid values: all problems at once.**
 
@@ -233,3 +233,6 @@ The plan used in the examples is `PAY_IN_4` (id 1): `{ "id": 1, "code": "PAY_IN_
 Editing or deleting plans, quotes, payment schedules, usage or revenue figures, login.
 
 ## Changes
+
+- 2026-12-14: the product name was replaced throughout, including in the backend spec above: the context path is now
+  `/loan-app` and the backend ticket `LOAN_APP-2` (LOAN_WEB_APP_6).

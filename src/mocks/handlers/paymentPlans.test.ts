@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-const url = 'https://api.example.test/affirm-app/v1/payment-plans'
+const url = 'https://api.example.test/loan-app/v1/payment-plans'
 const operator = { 'Requesting-Operator-Id': '1' }
 
 async function codes(query = '', headers: Record<string, string> = {}) {

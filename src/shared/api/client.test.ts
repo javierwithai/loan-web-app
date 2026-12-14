@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { server } from '../../mocks/server'
 import { apiRequest } from './client'
 
-const url = 'https://api.example.test/affirm-app/thing'
+const url = 'https://api.example.test/loan-app/thing'
 
 function capture() {
   const requests: Request[] = []

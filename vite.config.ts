@@ -27,7 +27,7 @@ export default defineConfig(({ mode }) => {
     define: { __MOCKS_ALLOWED__: JSON.stringify(mocksAllowed) },
     // Local backend, reached through the dev server so no cross-origin setup is needed.
     server: {
-      proxy: { '/affirm-app': process.env.BACKEND_PROXY_TARGET ?? 'http://localhost:8080' },
+      proxy: { '/loan-app': process.env.BACKEND_PROXY_TARGET ?? 'http://localhost:8080' },
     },
     test: {
       environment: 'jsdom',
