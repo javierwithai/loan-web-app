@@ -1,3 +1,5 @@
+import { Card } from '../../../shared/components/Card/Card'
+import { Message } from '../../../shared/components/Message/Message'
 import type { NewPaymentPlan, PaymentPlan } from '../api/types'
 import type { PlansState } from '../hooks/usePlans'
 import { comparePlan, type Comparison } from '../model/compare'
@@ -15,9 +17,9 @@ function SameTerms({ plans }: { readonly plans: PaymentPlan[] }) {
     return <p>No active plan has these installments, frequency and APR.</p>
   }
   return (
-    <p className="warning">
+    <Message tone="warning">
       Same installments, frequency and APR as: <strong>{codes(plans)}</strong>.
-    </p>
+    </Message>
   )
 }
 
@@ -62,9 +64,8 @@ function Body({ draft, activePlans }: Props) {
 
 export function PlanComparison(props: Props) {
   return (
-    <section className="comparison" aria-labelledby="comparison-title" aria-live="polite">
-      <h3 id="comparison-title">Compared with active plans</h3>
+    <Card title="Compared with active plans" variant="insight" live>
       <Body {...props} />
-    </section>
+    </Card>
   )
 }

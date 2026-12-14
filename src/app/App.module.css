@@ -1,0 +1,16 @@
+.appHeader {
+  background: var(--color-header);
+  color: var(--color-text-on-header);
+  padding: var(--space-4) var(--space-3);
+}
+
+.appHeader h1,
+.environment {
+  max-width: 75rem;
+  margin: 0 auto;
+}
+
+.environment {
+  color: var(--color-text-on-header-muted);
+  font-size: var(--font-size-small);
+}
