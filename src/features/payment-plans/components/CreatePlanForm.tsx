@@ -1,5 +1,9 @@
 import { useState, type SubmitEvent } from 'react'
 import { ApiError } from '../../../shared/api/client'
+import { Button } from '../../../shared/components/Button/Button'
+import { Card } from '../../../shared/components/Card/Card'
+import { Field } from '../../../shared/components/Field/Field'
+import { Message } from '../../../shared/components/Message/Message'
 import { createPlan } from '../api/paymentPlans'
 import type { NewPaymentPlan, PaymentPlan } from '../api/types'
 import type { PlansState } from '../hooks/usePlans'
@@ -79,15 +83,13 @@ export function CreatePlanForm({ activePlans, onCreated }: Props) {
   }
 
   return (
-    <section aria-labelledby="create-title">
-      <h2 id="create-title">New plan</h2>
+    <Card title="New plan">
       <p>A plan cannot be edited after it is created. To change it, retire it and create another.</p>
       <form onSubmit={submit} noValidate>
         <FormField {...field('code')} label="Code (for example PAY_IN_4)" />
         <FormField {...field('name')} label="Name shown to customers" />
         <FormField {...field('installments')} label="Installments" inputMode="numeric" />
-        <div className="field">
-          <label htmlFor="plan-frequency">Frequency</label>
+        <Field controlId="plan-frequency" label="Frequency">
           <select
             id="plan-frequency"
             value={values.frequency}
@@ -99,20 +101,20 @@ export function CreatePlanForm({ activePlans, onCreated }: Props) {
               </option>
             ))}
           </select>
-        </div>
+        </Field>
         <FormField {...field('aprBasisPoints')} label="APR (%)" inputMode="decimal" />
         <FormField {...field('minAmount')} label="Minimum purchase (USD)" inputMode="decimal" />
         <FormField {...field('maxAmount')} label="Maximum purchase (USD)" inputMode="decimal" />
         <PlanComparison draft={draft.plan} activePlans={activePlans} />
         {rejection.general && (
-          <p className="error" role="alert">
+          <Message tone="error" role="alert">
             {rejection.general}
-          </p>
+          </Message>
         )}
-        <button type="submit" disabled={sending}>
+        <Button variant="primary" type="submit" disabled={sending}>
           {sending ? 'Creating…' : 'Create plan'}
-        </button>
+        </Button>
       </form>
-    </section>
+    </Card>
   )
 }

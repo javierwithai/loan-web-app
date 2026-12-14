@@ -1,5 +1,7 @@
 import { useState, type SubmitEvent } from 'react'
+import { Message } from '../../../shared/components/Message/Message'
 import { parseHundredths } from '../model/format'
+import styles from './AmountFilter.module.css'
 
 interface Props {
   /** Receives cents, or undefined to remove the filter. */
@@ -28,7 +30,7 @@ export function AmountFilter({ onChange }: Props) {
   }
 
   return (
-    <form className="filter" onSubmit={apply} noValidate>
+    <form className={styles.amountFilter} onSubmit={apply} noValidate>
       <label htmlFor="filter-amount">Show plans that accept (USD)</label>
       <input
         id="filter-amount"
@@ -43,9 +45,9 @@ export function AmountFilter({ onChange }: Props) {
         Clear
       </button>
       {error && (
-        <p id="filter-amount-error" className="error" role="alert">
+        <Message tone="error" id="filter-amount-error" role="alert">
           {error}
-        </p>
+        </Message>
       )}
     </form>
   )

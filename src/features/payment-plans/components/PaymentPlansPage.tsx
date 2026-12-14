@@ -1,10 +1,13 @@
 import { useState } from 'react'
 import type { ApiError } from '../../../shared/api/client'
+import { Card } from '../../../shared/components/Card/Card'
+import { Message } from '../../../shared/components/Message/Message'
 import { retirePlan } from '../api/paymentPlans'
 import type { PaymentPlan } from '../api/types'
 import { usePlans } from '../hooks/usePlans'
 import { AmountFilter } from './AmountFilter'
 import { CreatePlanForm } from './CreatePlanForm'
+import styles from './PaymentPlansPage.module.css'
 import { PlanList } from './PlanList'
 
 interface Notice {
@@ -46,10 +49,9 @@ export function PaymentPlansPage() {
 
   return (
     <>
-      <section aria-labelledby="plans-title">
-        <h2 id="plans-title">Plans</h2>
+      <Card title="Plans">
         <AmountFilter onChange={setAmount} />
-        <label className="toggle">
+        <label className={styles.retiredToggle}>
           <input
             type="checkbox"
             checked={includeRetired}
@@ -58,12 +60,12 @@ export function PaymentPlansPage() {
           Show retired plans
         </label>
         {notice && (
-          <p className={notice.failed ? 'error' : 'success'} role={notice.failed ? 'alert' : 'status'}>
+          <Message tone={notice.failed ? 'error' : 'success'} role={notice.failed ? 'alert' : 'status'}>
             {notice.text}
-          </p>
+          </Message>
         )}
         <PlanList {...listed} filtered={amount !== undefined} onRetire={retire} />
-      </section>
+      </Card>
       <CreatePlanForm activePlans={active} onCreated={created} />
     </>
   )

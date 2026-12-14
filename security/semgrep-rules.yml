@@ -25,3 +25,21 @@ rules:
     paths:
       # Tests set up their own fixed markup.
       exclude: ['*.test.ts', '*.test.tsx']
+
+  # Styling rules (docs/styling.md), enforced with the same tool.
+  - id: no-inline-style
+    languages: [typescript]
+    severity: ERROR
+    message: No inline styles. Use a tag style or a CSS Module class.
+    pattern-either:
+      - pattern: '<$EL style={$STYLE} />'
+      - pattern: $EL.style.$PROPERTY = $VALUE
+
+  - id: no-raw-color-outside-theme
+    languages: [generic]
+    severity: ERROR
+    message: Colors belong in src/shared/styles/theme.css. Use a CSS variable.
+    paths:
+      include: ['*.css']
+      exclude: ['theme.css']
+    pattern-regex: '#[0-9a-fA-F]{3,8}\b|\b(rgb|rgba|hsl|hsla)\('

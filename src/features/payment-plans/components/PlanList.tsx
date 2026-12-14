@@ -1,6 +1,9 @@
+import { Message } from '../../../shared/components/Message/Message'
+import { StatusBadge } from '../../../shared/components/StatusBadge/StatusBadge'
 import type { PaymentPlan } from '../api/types'
 import type { PlansState } from '../hooks/usePlans'
 import { formatApr, formatCents, FREQUENCY_LABELS } from '../model/format'
+import styles from './PlanList.module.css'
 import { RetireButton } from './RetireButton'
 
 interface Props extends Readonly<PlansState> {
@@ -14,9 +17,9 @@ export function PlanList({ loading, plans, error, filtered, onRetire }: Props) {
   }
   if (!plans) {
     return (
-      <p className="error" role="alert">
+      <Message tone="error" role="alert">
         {error}
-      </p>
+      </Message>
     )
   }
   if (plans.length === 0) {
@@ -24,7 +27,7 @@ export function PlanList({ loading, plans, error, filtered, onRetire }: Props) {
   }
 
   return (
-    <div className="table-scroll">
+    <div className={styles.tableScroll}>
       <table>
         <caption>Payment plans</caption>
         <thead>
@@ -44,15 +47,17 @@ export function PlanList({ loading, plans, error, filtered, onRetire }: Props) {
           {plans.map((plan) => (
             <tr key={plan.id}>
               <th scope="row">{plan.code}</th>
-              <td>{plan.name}</td>
-              <td>{plan.installments}</td>
-              <td>{FREQUENCY_LABELS[plan.frequency]}</td>
-              <td>{formatApr(plan.aprBasisPoints)}</td>
-              <td>
+              <td data-label="Name">{plan.name}</td>
+              <td data-label="Installments">{plan.installments}</td>
+              <td data-label="Frequency">{FREQUENCY_LABELS[plan.frequency]}</td>
+              <td data-label="APR">{formatApr(plan.aprBasisPoints)}</td>
+              <td data-label="Amounts">
                 {formatCents(plan.minAmount)} – {formatCents(plan.maxAmount)}
               </td>
-              <td>{plan.status === 'ACTIVE' ? 'Active' : 'Retired'}</td>
-              <td>{plan.createdAt.slice(0, 10)}</td>
+              <td data-label="Status">
+                <StatusBadge active={plan.status === 'ACTIVE'} />
+              </td>
+              <td data-label="Created (UTC)">{plan.createdAt.slice(0, 10)}</td>
               <td>
                 {plan.status === 'ACTIVE' && (
                   <RetireButton code={plan.code} onConfirm={() => onRetire(plan)} />
