@@ -11,8 +11,7 @@ None.
 - Class names describe role or state: `active`, `retired`, `warning`, `environment`.
 - Semgrep rules reject inline styles and raw colors outside the theme.
 
-Built on top of AFFIRM_WEB_APP_3 before it was committed. The state of ticket 3 alone is saved in the git ref
-`refs/snapshots/AFFIRM_WEB_APP_3`.
+Built on top of AFFIRM_WEB_APP_3 and committed separately after it.
 
 ## Mocks
 
