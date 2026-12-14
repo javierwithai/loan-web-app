@@ -1,3 +1,6 @@
+import { errorId } from '../../../shared/components/Field/errorId'
+import { Field } from '../../../shared/components/Field/Field'
+
 interface Props {
   readonly name: string
   readonly label: string
@@ -10,8 +13,7 @@ interface Props {
 export function FormField({ name, label, value, error, inputMode, onChange }: Props) {
   const id = `plan-${name}`
   return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
+    <Field controlId={id} label={label} error={error}>
       <input
         id={id}
         name={name}
@@ -19,14 +21,9 @@ export function FormField({ name, label, value, error, inputMode, onChange }: Pr
         inputMode={inputMode}
         autoComplete="off"
         aria-invalid={Boolean(error)}
-        aria-describedby={error ? `${id}-error` : undefined}
+        aria-describedby={error ? errorId(id) : undefined}
         onChange={(event) => onChange(event.target.value)}
       />
-      {error && (
-        <p id={`${id}-error`} className="error">
-          {error}
-        </p>
-      )}
-    </div>
+    </Field>
   )
 }

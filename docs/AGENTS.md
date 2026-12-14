@@ -34,6 +34,7 @@ Read all of these; each one is part of these instructions.
 
 - Ticket workflow: @tickets.md
 - React best practices: @react-best-practices.md
+- Styling: @styling.md
 - Unit testing: @testing.md
 - QA: @qa.md
 - Environments: @environments.md
