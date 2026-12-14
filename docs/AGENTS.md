@@ -22,6 +22,8 @@ The user provides a backend spec for a feature, and we implement the frontend fo
 3. Sonar detects nothing: zero open issues, zero hotspots to review, quality gate passed.
 4. The security checks have no findings: `npm audit`, Semgrep and Gitleaks.
 
+When closing a ticket, the end-to-end tests must also pass (`npm run verify:close`).
+
 `npm run verify` checks all four, plus lint and build. If any part cannot be run, the task is not completed: say so and mark the ticket `Blocked`. The full Definition of Done is in the QA guide.
 
 ## Open questions
@@ -53,5 +55,7 @@ Read all of these; each one is part of these instructions.
 | `npm run build` / `build:qa` / `build:staging` | Build for production, QA or staging |
 | `npm run preview` | Serve the last build locally |
 | `npm run security` | Run `npm audit`, Semgrep and Gitleaks (needs Docker) |
+| `npm run test:e2e` | Run the Playwright journeys against mocks |
+| `npm run verify:close` | `verify` plus end-to-end tests: run when closing a ticket |
 | `npm run sonar` | Run the Sonar analysis (needs `SONAR_TOKEN`) |
 | `npm run verify` | Lint, coverage, build, security and Sonar: run before closing any task |

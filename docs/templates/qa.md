@@ -13,6 +13,7 @@ Data: mocked / real
 | build | |
 | security (no findings) | |
 | sonar (nothing detected) | |
+| test:e2e (when closing) | |
 
 ## Manual checks
 
