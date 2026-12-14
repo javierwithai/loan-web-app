@@ -9,8 +9,9 @@ Data: mocked / real
 | Check | Result |
 | --- | --- |
 | lint | |
+| test:coverage (100%) | |
 | build | |
-| test | |
+| sonar (nothing detected) | |
 
 ## Manual checks
 

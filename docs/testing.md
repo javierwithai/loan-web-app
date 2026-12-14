@@ -2,21 +2,19 @@
 
 ## Tooling
 
-> Not installed yet. Set this up before or as part of the first ticket.
-
 - **Vitest**: test runner, shares the Vite config
 - **React Testing Library** with `@testing-library/user-event` and `@testing-library/jest-dom`
 - **jsdom**: DOM environment
 - **MSW (Mock Service Worker)**: mocks the backend at the network level
 
-Planned scripts: `npm run test` (single run), `npm run test:watch`, `npm run test:coverage`.
+Scripts: `npm run test` (single run), `npm run test:watch`, `npm run test:coverage`. Global setup is in `src/test/setup.ts`; the mock server is `src/mocks/server.ts`.
 
 ## Mocking rules
 
 - Unit tests never reach a real backend or the internet.
 - Mock HTTP with MSW. Handlers live in `src/mocks/handlers/`, fixtures in `src/mocks/fixtures/`.
 - Build mocks from the ticket's `spec.md`, typed with the same types as the app code, so drift fails the type check.
-- Fail tests on unhandled requests (`onUnhandledRequest: 'error'`).
+- Fail tests on unhandled requests (`onUnhandledFrame: 'error'` in MSW 3).
 - Reset handlers and mocks after each test.
 - Use `vi.mock` / `vi.fn` for module boundaries such as time, storage or third-party SDKs. Do not mock the component under test or React.
 
@@ -38,4 +36,9 @@ Planned scripts: `npm run test` (single run), `npm run test:watch`, `npm run tes
 
 ## Coverage
 
-Target at least 80% of lines and branches on new code. Coverage is a floor, not proof of quality. Never weaken or skip a test just to make it pass.
+100% of lines, branches, functions and statements, enforced by the thresholds in `vite.config.ts`.
+
+- Excluded: test files, `src/test/**` and `*.d.ts`. Any other exclusion or ignore comment needs a reason and the user's approval.
+- Coverage shows that code ran, not that it was checked. Every test must assert behavior; do not write tests only to touch lines.
+- Delete unreachable code instead of testing around it.
+- Never weaken or skip a test just to make it pass.
