@@ -14,6 +14,7 @@ The user provides a backend spec for a feature, and we implement the frontend fo
 4. Configuration that differs between environments comes from environment variables, never from hardcoded values.
 5. Never commit secrets. Every `VITE_` variable is visible to anyone who opens the app.
 6. Report results honestly: say what was run, what failed and what was skipped.
+7. Keep `README.md` current. Whenever something new is added to the app (a feature, command, variable, requirement or setup step), update it in the same ticket.
 
 ## A task is not completed until
 
