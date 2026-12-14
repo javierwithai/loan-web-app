@@ -26,4 +26,5 @@ Data: mocked
 
 ## Bugs
 
-None found.
+Reported by the user: column headers and values did not line up. Fixed by centering them; retested with `verify:close`
+(lint, unit tests, build, security, Sonar and end-to-end tests all pass).

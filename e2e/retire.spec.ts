@@ -80,3 +80,18 @@ test('keeps the plan after a network failure', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('Could not reach the server')
   await expect(listedCodes(page)).toHaveCount(4)
 })
+
+test('keeps every column in place while asking for confirmation', async ({ page, viewport }) => {
+  test.skip(viewport!.width <= 960, 'Narrow screens show cards.')
+  await openPanel(page)
+  const widths = () =>
+    page
+      .getByRole('columnheader')
+      .evaluateAll((headers) => headers.map((header) => Math.round(header.clientWidth)))
+  const before = await widths()
+
+  await page.getByRole('button', { name: 'Retire PAY_IN_4' }).click()
+  await expect(page.getByRole('button', { name: 'Yes, retire' })).toBeVisible()
+
+  expect(await widths()).toEqual(before)
+})

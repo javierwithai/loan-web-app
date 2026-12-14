@@ -40,3 +40,6 @@ Inspired by https://www.affirm.com/ as seen on 2026-12-14. We take the colors an
 Logo, custom fonts, dark mode, new features.
 
 ## Changes
+
+- 2026-12-14: from QA, the user asked for aligned columns. All table headers and values are centered; cards are unchanged.
+- 2026-12-14: the retire confirmation is narrower and the Actions column has a set width, so no column moves.
