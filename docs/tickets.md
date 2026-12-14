@@ -18,6 +18,7 @@ Use the next free integer after the highest existing `LOAN_WEB_APP_<number>`, st
 
 ## Steps
 
+0. **Start a new session.** One session per ticket keeps token use down. If the current session has already worked on another ticket, remind the user to start a new one and wait for their answer before doing anything on the new ticket. Before ending a session, make sure anything worth keeping is in the ticket, the docs or `OPEN_QUESTIONS.md`, because a new session does not see this conversation.
 1. **Create the ticket.** Make the directory and save the backend spec in `spec.md` without rewriting it. Put our own notes and acceptance criteria in their own sections.
 2. **Clarify.** List gaps and ambiguities in `plan.md` and ask the user. Do not guess the contract.
 3. **Plan.** Describe components, types, state, API calls, mocks and tests in `plan.md`. Agree on the plan before large changes.
