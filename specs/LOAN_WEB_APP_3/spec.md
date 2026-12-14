@@ -233,3 +233,6 @@ The plan used in the examples is `PAY_IN_4` (id 1): `{ "id": 1, "code": "PAY_IN_
 Editing or deleting plans, quotes, payment schedules, usage or revenue figures, login.
 
 ## Changes
+
+- 2026-12-14: the product name was replaced throughout, including in the backend spec above: the context path is now
+  `/loan-app` and the backend ticket `LOAN_APP-2` (LOAN_WEB_APP_6).

@@ -12,5 +12,6 @@ Unanswered questions that affect the app. When one is answered, move it to "Answ
 | 4 | What are the QA, staging and production URLs? | Infrastructure | `*.invalid` placeholders | LOAN_WEB_APP_1 | 2026-12-14 |
 | 5 | Does the local backend run on port 8080? | Backend | Assumed yes | LOAN_WEB_APP_3 | 2026-12-14 |
 | 6 | What makes a new plan "worth it": coverage of purchase amounts, customer cost or expected profit? | Product | Compares terms and amount ranges only | LOAN_WEB_APP_3 | 2026-12-14 |
+| 7 | The app now expects the context path `/loan-app`. Will the backend use it? Until it does, the app cannot reach the backend. | Backend | Renamed in the frontend only; the user will tell the backend | LOAN_WEB_APP_6 | 2026-12-14 |
 
 ## Answered
