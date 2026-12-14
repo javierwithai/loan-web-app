@@ -18,7 +18,7 @@ function problem(status: number, code: string, detail: string) {
 }
 
 function operatorProblem(request: Request) {
-  const id = request.headers.get('Requesting-Operator-Id')
+  const id = request.headers.get('Requesting-User-Id')
   if (id === null) {
     return problem(400, 'VALIDATION_FAILED', 'Header is required.')
   }

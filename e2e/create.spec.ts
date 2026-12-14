@@ -29,7 +29,7 @@ test('creates a plan with the right values and lists it', async ({ page }) => {
     minAmount: 2000,
     maxAmount: 30050,
   })
-  expect((await request.allHeaders())['requesting-operator-id']).toBe('1')
+  expect((await request.allHeaders())['requesting-user-id']).toBe('1')
   await expect(page.getByText('PAY_IN_2 was created.')).toBeVisible()
   await expect(listedCodes(page)).toContainText(['PAY_IN_2'])
   await expect(page.getByLabel(code)).toHaveValue('')
@@ -118,9 +118,9 @@ for (const [name, answer, message] of [
   [
     'a header problem',
     problem(400, 'VALIDATION_FAILED', 'Invalid request.', [
-      { field: 'Requesting-Operator-Id', code: 'REQUIRED', message: 'Header is required.' },
+      { field: 'Requesting-User-Id', code: 'REQUIRED', message: 'Header is required.' },
     ]),
-    'Invalid request. Requesting-Operator-Id: Header is required.',
+    'Invalid request. Requesting-User-Id: Header is required.',
   ],
   ['a forbidden operator', problem(403, 'FORBIDDEN', 'Not allowed.'), 'Not allowed.'],
   ['a server error', problem(500, 'UNKNOWN', 'Something broke.'), 'Something broke.'],

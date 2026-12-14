@@ -30,3 +30,11 @@ Data: mocked (the backend is not finished)
 ## Bugs
 
 Low: after retiring a plan the list reloads and keyboard focus is not restored.
+
+## Retest: header renamed to `Requesting-User-Id` (2026-12-14)
+
+| Check | Result |
+| --- | --- |
+| verify (lint, coverage, build, security, sonar) | Pass: 105 tests, 100% coverage, 0 open issues |
+| test:e2e | Pass: 281, 6 skipped by design, run with 2 workers |
+| Real backend | Not run |

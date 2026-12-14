@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 const url = 'https://api.example.test/loan-app/v1/payment-plans'
-const operator = { 'Requesting-Operator-Id': '1' }
+const operator = { 'Requesting-User-Id': '1' }
 
 async function codes(query = '', headers: Record<string, string> = {}) {
   const response = await fetch(`${url}${query}`, { headers })
@@ -41,7 +41,7 @@ describe('payment plan mock', () => {
 
   it.each([
     ['no header', {}, 400],
-    ['another user', { 'Requesting-Operator-Id': '7' }, 403],
+    ['another user', { 'Requesting-User-Id': '7' }, 403],
   ])('rejects operator requests with %s', async (_, headers, status) => {
     await expect(fetch(`${url}?status=ALL`, { headers })).resolves.toHaveProperty('status', status)
     await expect(create('NEW', headers)).resolves.toHaveProperty('status', status)

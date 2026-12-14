@@ -40,7 +40,7 @@ function buildHeaders({ body, asOperator }: RequestOptions): Headers {
     headers.set('Content-Type', 'application/json')
   }
   if (asOperator && env.devOperatorId) {
-    headers.set('Requesting-Operator-Id', env.devOperatorId)
+    headers.set('Requesting-User-Id', env.devOperatorId)
   }
   return headers
 }
