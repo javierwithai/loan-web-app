@@ -25,6 +25,8 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), ...(mocksAllowed ? [] : [removeMockWorker()])],
     define: { __MOCKS_ALLOWED__: JSON.stringify(mocksAllowed) },
+    // Local backend, reached through the dev server so no cross-origin setup is needed.
+    server: { proxy: { '/affirm-app': 'http://localhost:8080' } },
     test: {
       environment: 'jsdom',
       setupFiles: ['./src/test/setup.ts'],

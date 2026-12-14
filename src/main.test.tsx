@@ -12,7 +12,7 @@ describe('main', () => {
 
     await import('./main')
 
-    expect(await screen.findByRole('heading', { name: 'Affirm Web App' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Affirm operator panel' })).toBeInTheDocument()
   })
 
   it('fails when #root is missing', async () => {
