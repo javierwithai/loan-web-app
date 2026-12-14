@@ -1,7 +1,40 @@
+import { rmSync } from 'node:fs'
+import { resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import type { Plugin } from 'vite'
+import { defineConfig } from 'vitest/config'
+
+// Keeps the mock service worker out of builds where mocks are not allowed.
+function removeMockWorker(): Plugin {
+  let outDir = ''
+  return {
+    name: 'remove-mock-worker',
+    apply: 'build',
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir)
+    },
+    closeBundle() {
+      rmSync(resolve(outDir, 'mockServiceWorker.js'), { force: true })
+    },
+  }
+}
 
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [react()],
+export default defineConfig(({ mode }) => {
+  const mocksAllowed = mode !== 'staging' && mode !== 'production'
+  return {
+    plugins: [react(), ...(mocksAllowed ? [] : [removeMockWorker()])],
+    define: { __MOCKS_ALLOWED__: JSON.stringify(mocksAllowed) },
+    test: {
+      environment: 'jsdom',
+      setupFiles: ['./src/test/setup.ts'],
+      coverage: {
+        provider: 'v8',
+        include: ['src/**/*.{ts,tsx}'],
+        exclude: ['src/**/*.test.{ts,tsx}', 'src/**/*.d.ts', 'src/test/**'],
+        reporter: ['text', 'lcov'],
+        thresholds: { lines: 100, branches: 100, functions: 100, statements: 100 },
+      },
+    },
+  }
 })
