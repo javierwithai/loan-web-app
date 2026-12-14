@@ -25,7 +25,7 @@ The QA, staging and production URLs in the `.env.*` files are placeholders (`*.i
 
 Sign-in is a cookie holding a token. A gateway in QA, staging and production reads it and sets the operator header; the app sends the cookie and never reads it.
 
-In development the dev server proxies `/loan-app` to `http://localhost:8080`. To use the real local backend instead of mocks, put `VITE_ENABLE_MOCKS=false` in `.env.development.local`.
+In development the dev server proxies `/loan-app` to `http://localhost:8080`. To use the real local backend instead of mocks, put `VITE_ENABLE_MOCKS=false` in `.env.development.local`. For another address, set `BACKEND_PROXY_TARGET` in the shell that runs the dev server.
 
 ## Rules
 

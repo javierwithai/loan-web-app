@@ -37,6 +37,14 @@ The dev server forwards `/loan-app` to `http://localhost:8080`. To turn the mock
 VITE_ENABLE_MOCKS=false
 ```
 
+Then restart `npm run dev`. For a local backend on another address, set it on the command line (it is not read from `.env` files):
+
+```sh
+BACKEND_PROXY_TARGET=http://localhost:9090 npm run dev
+```
+
+The backend must serve the `/loan-app` context path. If user 1 is not an operator there, add `VITE_DEV_OPERATOR_ID=<id>` to the same file. Plans cannot be deleted, so whatever you create stays in that database.
+
 More in [docs/environments.md](docs/environments.md).
 
 ## Checks
