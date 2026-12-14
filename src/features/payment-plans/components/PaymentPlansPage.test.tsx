@@ -240,9 +240,9 @@ describe('creating a plan', () => {
     [
       'errors about something else than a field',
       problem(400, 'VALIDATION_FAILED', 'Invalid request.', [
-        { field: 'Requesting-Operator-Id', code: 'REQUIRED', message: 'Header is required.' },
+        { field: 'Requesting-User-Id', code: 'REQUIRED', message: 'Header is required.' },
       ]),
-      'Invalid request. Requesting-Operator-Id: Header is required.',
+      'Invalid request. Requesting-User-Id: Header is required.',
     ],
     ['no field errors', problem(403, 'FORBIDDEN', 'Not allowed.'), 'Not allowed.'],
   ])('shows %s for the whole form', async (_, response, text) => {
