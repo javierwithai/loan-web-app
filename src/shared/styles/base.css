@@ -1,0 +1,174 @@
+/* Each semantic tag is styled once, here. Variants are shared components. */
+:root {
+  color-scheme: light;
+  font-family: var(--font-family);
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 75rem;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-3);
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  font-weight: var(--font-weight-heading);
+  margin: 0 0 var(--space-3);
+}
+
+h1 {
+  font-size: var(--font-size-display);
+}
+
+h2 {
+  font-size: var(--font-size-title);
+}
+
+h3 {
+  font-weight: var(--font-weight-strong);
+  font-size: 1rem;
+}
+
+label {
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-strong);
+}
+
+input,
+select,
+button {
+  font: inherit;
+  color: inherit;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-control);
+}
+
+input,
+select {
+  border-radius: var(--radius-control);
+  padding: var(--space-2) var(--space-3);
+}
+
+input[type='checkbox'] {
+  accent-color: var(--color-primary);
+}
+
+[aria-invalid='true'] {
+  border-color: var(--color-error);
+}
+
+button {
+  border-color: var(--color-primary);
+  border-radius: var(--radius-pill);
+  color: var(--color-primary);
+  padding: var(--space-2) var(--space-4);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--color-surface-hover);
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+caption {
+  text-align: left;
+  font-weight: var(--font-weight-strong);
+  padding-bottom: var(--space-2);
+}
+
+th,
+td {
+  border-bottom: 1px solid var(--color-border);
+  padding: var(--space-3) var(--space-2);
+  text-align: left;
+  vertical-align: middle;
+}
+
+thead th {
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+/* Narrow screens: each row becomes a card, so nothing is hidden off to the side. */
+@media (max-width: 60rem) {
+  table,
+  caption,
+  tbody,
+  tr,
+  th,
+  td {
+    display: block;
+  }
+
+  /* Out of sight, but still there for screen readers. */
+  thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  tbody tr {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    padding: var(--space-3);
+    margin-bottom: var(--space-3);
+  }
+
+  tbody th,
+  tbody td {
+    border: 0;
+    padding: var(--space-1) 0;
+  }
+
+  td:empty {
+    display: none;
+  }
+
+  td[data-label] {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    text-align: right;
+  }
+
+  td[data-label]::before {
+    content: attr(data-label);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    text-align: left;
+  }
+}

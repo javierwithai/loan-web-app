@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Button } from '../../../shared/components/Button/Button'
+import styles from './RetireButton.module.css'
 
 interface Props {
   readonly code: string
@@ -31,11 +33,11 @@ export function RetireButton({ code, onConfirm }: Props) {
   }
 
   return (
-    <fieldset className="confirm">
+    <fieldset className={styles.retireConfirmation}>
       <legend>Retire {code}? This cannot be undone.</legend>
-      <button type="button" disabled={step === 'sending'} onClick={confirm}>
+      <Button variant="destructive" disabled={step === 'sending'} onClick={confirm}>
         Yes, retire
-      </button>
+      </Button>
       <button
         type="button"
         ref={focusOnMount}

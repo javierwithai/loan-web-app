@@ -47,6 +47,19 @@ describe('plan list', () => {
     expect(row).toHaveTextContent('2026-12-14')
   })
 
+  it('labels each value with its column, for the stacked layout on narrow screens', async () => {
+    await setup()
+    const columns = screen.getAllByRole('columnheader').map((header) => header.textContent)
+    const [, firstPlan] = screen.getAllByRole('row')
+
+    const labels = within(firstPlan)
+      .getAllByRole('cell')
+      .map((cell) => cell.dataset.label)
+
+    // The first column is the row's title and the last holds the action.
+    expect(labels).toEqual([...columns.slice(1, -1), undefined])
+  })
+
   it('says when there are no plans', async () => {
     resetPlans([])
     render(<PaymentPlansPage />)
