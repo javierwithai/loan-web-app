@@ -26,7 +26,7 @@ describe('apiRequest', () => {
     expect(fetchSpy).toHaveBeenCalledWith(url, expect.objectContaining({ credentials: 'include' }))
 
     expect(requests[0].method).toBe('GET')
-    expect(requests[0].headers.has('Requesting-Operator-Id')).toBe(false)
+    expect(requests[0].headers.has('Requesting-User-Id')).toBe(false)
     expect(requests[0].headers.has('Content-Type')).toBe(false)
   })
 
@@ -35,7 +35,7 @@ describe('apiRequest', () => {
 
     await apiRequest('/thing', { method: 'POST', body: { a: 1 }, asOperator: true })
 
-    expect(requests[0].headers.get('Requesting-Operator-Id')).toBe('1')
+    expect(requests[0].headers.get('Requesting-User-Id')).toBe('1')
     expect(requests[0].headers.get('Content-Type')).toBe('application/json')
     await expect(requests[0].json()).resolves.toEqual({ a: 1 })
   })
