@@ -1,0 +1,52 @@
+import { useState, type SubmitEvent } from 'react'
+import { parseHundredths } from '../model/format'
+
+interface Props {
+  /** Receives cents, or undefined to remove the filter. */
+  readonly onChange: (amount: number | undefined) => void
+}
+
+export function AmountFilter({ onChange }: Props) {
+  const [text, setText] = useState('')
+  const [error, setError] = useState('')
+
+  function apply(event: SubmitEvent) {
+    event.preventDefault()
+    const amount = text.trim() === '' ? undefined : parseHundredths(text)
+    if (text.trim() !== '' && !amount) {
+      setError('Enter an amount greater than 0, such as 150 or 150.50.')
+      return
+    }
+    setError('')
+    onChange(amount)
+  }
+
+  function clear() {
+    setText('')
+    setError('')
+    onChange(undefined)
+  }
+
+  return (
+    <form className="filter" onSubmit={apply} noValidate>
+      <label htmlFor="filter-amount">Show plans that accept (USD)</label>
+      <input
+        id="filter-amount"
+        inputMode="decimal"
+        value={text}
+        aria-invalid={error !== ''}
+        aria-describedby={error ? 'filter-amount-error' : undefined}
+        onChange={(event) => setText(event.target.value)}
+      />
+      <button type="submit">Apply</button>
+      <button type="button" onClick={clear}>
+        Clear
+      </button>
+      {error && (
+        <p id="filter-amount-error" className="error" role="alert">
+          {error}
+        </p>
+      )}
+    </form>
+  )
+}
