@@ -1,4 +1,4 @@
-# AFFIRM_WEB_APP_3: plan
+# LOAN_WEB_APP_3: plan
 
 ## Goal
 - In the end, the panel should help an operator decide whether a new plan is worth creating.
@@ -11,7 +11,7 @@
 - Not included: editing, deleting, quotes, payment schedules, usage or revenue figures, login screen.
 
 ## Steps
-1. Create `specs/AFFIRM_WEB_APP_3/` with your spec unchanged, acceptance criteria and this plan.
+1. Create `specs/LOAN_WEB_APP_3/` with your spec unchanged, acceptance criteria and this plan.
 2. Add a shared API client that sends the sign-in cookie and reads Problem Details errors.
 3. Add `features/payment-plans/`: types, API calls, hooks, list, filter, create form, comparison, retire dialog.
 4. Enter amounts in dollars and APR in percent; convert exactly to cents and basis points.
@@ -24,7 +24,7 @@
 - A gateway reads the cookie token and sets `Requesting-Operator-Id`; the app never reads the token.
 - Locally the app sends operator 1 from a development-only variable.
 - USD, English, no new dependencies, built against mocks while the backend is in progress.
-- Local backend assumed at `http://localhost:8080/affirm-app`, reached through a Vite dev proxy.
+- Local backend assumed at `http://localhost:8080/loan-app`, reached through a Vite dev proxy.
 
 ## Later, needs backend work
 - Cost to the customer per plan (schedules and quotes, the next backend feature).

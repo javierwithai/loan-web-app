@@ -1,4 +1,4 @@
-# AFFIRM_WEB_APP_4: Shared theme and styling
+# LOAN_WEB_APP_4: Shared theme and styling
 
 Status: In QA
 Created: 2026-12-14
@@ -9,7 +9,7 @@ None. Frontend only.
 
 ## Theme
 
-Inspired by https://www.affirm.com/ as seen on 2026-12-14. We take the colors and shapes, not the logo, images or fonts.
+Inspired by a public payments website, as seen on 2026-12-14. We take the colors and shapes, not the logo, images or fonts.
 
 | Token | Value | Use | Source |
 | --- | --- | --- | --- |

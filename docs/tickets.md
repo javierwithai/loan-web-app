@@ -4,7 +4,7 @@
 
 ```
 specs/
-  AFFIRM_WEB_APP_1/
+  LOAN_WEB_APP_1/
     spec.md   # the backend spec, as received, plus acceptance criteria
     plan.md   # frontend implementation plan and open questions
     qa.md     # QA checklist and results
@@ -14,7 +14,7 @@ Templates are in `docs/templates/`.
 
 ## Numbering
 
-Use the next free integer after the highest existing `AFFIRM_WEB_APP_<number>`, starting at 1. Never reuse or renumber tickets.
+Use the next free integer after the highest existing `LOAN_WEB_APP_<number>`, starting at 1. Never reuse or renumber tickets.
 
 ## Steps
 

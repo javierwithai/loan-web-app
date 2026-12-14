@@ -1,10 +1,10 @@
 # AGENTS.md
 
-Guidance for agents and developers working on `affirm-web-app`, a React 19 + TypeScript + Vite frontend.
+Guidance for agents and developers working on `loan-web-app`, a React 19 + TypeScript + Vite frontend.
 
 ## How we work
 
-The user provides a backend spec for a feature, and we implement the frontend for it. All work is done through tickets: one directory per ticket in `specs/`, named `AFFIRM_WEB_APP_<number>`.
+The user provides a backend spec for a feature, and we implement the frontend for it. All work is done through tickets: one directory per ticket in `specs/`, named `LOAN_WEB_APP_<number>`.
 
 ## Non-negotiable rules
 

@@ -1,4 +1,4 @@
-# AFFIRM_WEB_APP_4: plan
+# LOAN_WEB_APP_4: plan
 
 ## Open questions
 
@@ -11,7 +11,7 @@ None.
 - Class names describe role or state: `active`, `retired`, `warning`, `environment`.
 - Semgrep rules reject inline styles and raw colors outside the theme.
 
-Built on top of AFFIRM_WEB_APP_3 and committed separately after it.
+Built on top of LOAN_WEB_APP_3 and committed separately after it.
 
 ## Mocks
 

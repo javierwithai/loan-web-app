@@ -1,4 +1,4 @@
-# affirm-web-app
+# loan-web-app
 
 An operator panel for payment plans: the options a customer can choose to split a purchase. Built with React, TypeScript and Vite.
 
@@ -23,7 +23,7 @@ Open the address it prints. By default the data is mocked, so no backend is need
 
 ## What you should know
 
-- **The backend is not connected yet.** The app has only been run against mocks, built from the backend spec in `specs/AFFIRM_WEB_APP_3/spec.md`.
+- **The backend is not connected yet.** The app has only been run against mocks, built from the backend spec in `specs/LOAN_WEB_APP_3/spec.md`.
 - **There is no login screen.** Sign-in is a cookie holding a token, and a gateway turns it into the operator header. Locally the app sends operator 1 itself.
 - **QA, staging and production URLs are placeholders** (`*.invalid`).
 - **Check [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md)** before going live, in particular CSRF protection.
@@ -31,7 +31,7 @@ Open the address it prints. By default the data is mocked, so no backend is need
 
 ## Using a local backend
 
-The dev server forwards `/affirm-app` to `http://localhost:8080`. To turn the mocks off, create `.env.development.local`:
+The dev server forwards `/loan-app` to `http://localhost:8080`. To turn the mocks off, create `.env.development.local`:
 
 ```
 VITE_ENABLE_MOCKS=false
@@ -60,7 +60,7 @@ npx playwright install chromium webkit
 
 ## How we work
 
-A backend spec comes in, and the frontend for it is built as a ticket in `specs/AFFIRM_WEB_APP_<number>/`. The rules are in [docs/AGENTS.md](docs/AGENTS.md), with guides on [React](docs/react-best-practices.md), [styling](docs/styling.md), [testing](docs/testing.md), [QA](docs/qa.md) and [tickets](docs/tickets.md).
+A backend spec comes in, and the frontend for it is built as a ticket in `specs/LOAN_WEB_APP_<number>/`. The rules are in [docs/AGENTS.md](docs/AGENTS.md), with guides on [React](docs/react-best-practices.md), [styling](docs/styling.md), [testing](docs/testing.md), [QA](docs/qa.md) and [tickets](docs/tickets.md).
 
 ## Project layout
 

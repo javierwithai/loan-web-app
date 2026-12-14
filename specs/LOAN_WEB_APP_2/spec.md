@@ -1,4 +1,4 @@
-# AFFIRM_WEB_APP_2: Security checks
+# LOAN_WEB_APP_2: Security checks
 
 Status: Done
 Created: 2026-12-14

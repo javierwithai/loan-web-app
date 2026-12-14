@@ -1,4 +1,4 @@
-# AFFIRM_WEB_APP_<number>: QA
+# LOAN_WEB_APP_<number>: QA
 
 Date:
 Environment:

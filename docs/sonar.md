@@ -1,6 +1,6 @@
 # Sonar
 
-A SonarQube server runs locally at `http://localhost:9000` (override with `SONAR_HOST_URL`). The project key is `affirm-web-app`, configured in `sonar-project.properties`.
+A SonarQube server runs locally at `http://localhost:9000` (override with `SONAR_HOST_URL`). The project key is `loan-web-app`, configured in `sonar-project.properties`.
 
 ## Token
 

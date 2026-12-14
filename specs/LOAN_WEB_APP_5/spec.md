@@ -1,4 +1,4 @@
-# AFFIRM_WEB_APP_5: End-to-end tests with Playwright
+# LOAN_WEB_APP_5: End-to-end tests with Playwright
 
 Status: Done
 Created: 2026-12-14

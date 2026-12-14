@@ -8,7 +8,7 @@ import { server } from '../../../mocks/server'
 import { deferred } from '../../../test/deferred'
 import { PaymentPlansPage } from './PaymentPlansPage'
 
-const url = 'https://api.example.test/affirm-app/v1/payment-plans'
+const url = 'https://api.example.test/loan-app/v1/payment-plans'
 
 async function setup() {
   const user = userEvent.setup()

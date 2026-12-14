@@ -26,7 +26,7 @@ test('sends the sign-in cookie and no operator header for public data', async ({
 }) => {
   await context.addCookies([{ name: 'session', value: 'test', url: baseURL }])
   // Let this request reach the network: WebKit does not report cookies on intercepted requests.
-  await page.unroute('**/affirm-app/v1/**')
+  await page.unroute('**/loan-app/v1/**')
   const answered = page.waitForResponse(PLANS_URL)
 
   await page.goto('/')
