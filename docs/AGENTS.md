@@ -20,8 +20,9 @@ The user provides a backend spec for a feature, and we implement the frontend fo
 1. All unit tests pass.
 2. Coverage is 100% for lines and branches (functions and statements too).
 3. Sonar detects nothing: zero open issues, zero hotspots to review, quality gate passed.
+4. The security checks have no findings: `npm audit`, Semgrep and Gitleaks.
 
-`npm run verify` checks all three, plus lint and build. If any part cannot be run, the task is not completed: say so and mark the ticket `Blocked`. The full Definition of Done is in the QA guide.
+`npm run verify` checks all four, plus lint and build. If any part cannot be run, the task is not completed: say so and mark the ticket `Blocked`. The full Definition of Done is in the QA guide.
 
 ## Guides
 
@@ -33,6 +34,7 @@ Read all of these; each one is part of these instructions.
 - QA: @qa.md
 - Environments: @environments.md
 - Sonar: @sonar.md
+- Security: @security.md
 
 ## Commands
 
@@ -45,5 +47,6 @@ Read all of these; each one is part of these instructions.
 | `npm run typecheck` | Type-check |
 | `npm run build` / `build:qa` / `build:staging` | Build for production, QA or staging |
 | `npm run preview` | Serve the last build locally |
+| `npm run security` | Run `npm audit`, Semgrep and Gitleaks (needs Docker) |
 | `npm run sonar` | Run the Sonar analysis (needs `SONAR_TOKEN`) |
-| `npm run verify` | Lint, coverage, build and Sonar: run before closing any task |
+| `npm run verify` | Lint, coverage, build, security and Sonar: run before closing any task |
