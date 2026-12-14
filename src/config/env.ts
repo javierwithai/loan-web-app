@@ -6,6 +6,8 @@ export interface Env {
   appEnv: AppEnv
   apiBaseUrl: string
   enableMocks: boolean
+  /** Stands in for the gateway, which sets the operator header when deployed. */
+  devOperatorId?: string
 }
 
 function required(source: Record<string, unknown>, name: string): string {
@@ -31,7 +33,18 @@ export function parseEnv(source: Record<string, unknown>): Env {
     throw new Error(`Mocks must not be enabled in ${appEnv}`)
   }
 
-  return { appEnv, apiBaseUrl: required(source, 'VITE_API_BASE_URL'), enableMocks }
+  const apiBaseUrl = required(source, 'VITE_API_BASE_URL')
+  const env: Env = { appEnv, apiBaseUrl, enableMocks }
+
+  const devOperatorId = source.VITE_DEV_OPERATOR_ID
+  if (typeof devOperatorId === 'string' && devOperatorId !== '') {
+    if (appEnv !== 'development' && appEnv !== 'test') {
+      throw new Error(`VITE_DEV_OPERATOR_ID must not be set in ${appEnv}`)
+    }
+    env.devOperatorId = devOperatorId
+  }
+
+  return env
 }
 
 export const env = parseEnv(import.meta.env)

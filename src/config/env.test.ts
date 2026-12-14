@@ -28,6 +28,16 @@ describe('parseEnv', () => {
     expect(() => parseEnv({ ...valid, VITE_APP_ENV: 'prod' })).toThrow('Invalid VITE_APP_ENV')
   })
 
+  it.each(['development', 'test'])('accepts a stand-in operator in %s', (appEnv) => {
+    const source = { ...valid, VITE_APP_ENV: appEnv, VITE_DEV_OPERATOR_ID: '1' }
+    expect(parseEnv(source).devOperatorId).toBe('1')
+  })
+
+  it.each(['qa', 'staging', 'production'])('rejects a stand-in operator in %s', (appEnv) => {
+    const source = { ...valid, VITE_APP_ENV: appEnv, VITE_DEV_OPERATOR_ID: '1' }
+    expect(() => parseEnv(source)).toThrow('must not be set')
+  })
+
   it.each(['staging', 'production'])('rejects mocks in %s', (appEnv) => {
     const source = { ...valid, VITE_APP_ENV: appEnv, VITE_ENABLE_MOCKS: 'true' }
     expect(() => parseEnv(source)).toThrow('Mocks must not be enabled')
