@@ -55,4 +55,5 @@ Record steps to reproduce, expected result, actual result, environment and sever
 - [ ] End-to-end tests pass in every setup
 - [ ] Automated gate passes
 - [ ] QA results recorded
+- [ ] `README.md` updated if something new was added
 - [ ] Docs and `.env.example` updated if affected

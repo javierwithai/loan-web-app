@@ -1,32 +1,76 @@
-# React + TypeScript + Vite
+# affirm-web-app
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+An operator panel for payment plans: the options a customer can choose to split a purchase. Built with React, TypeScript and Vite.
 
-Currently, two official plugins are available:
+## What it does
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+An operator can:
 
-## React Compiler
+- List the payment plans, include retired ones and filter by purchase amount.
+- Create a plan, and compare it with the active ones while typing.
+- Retire a plan. Plans are never edited or deleted.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Quick start
 
-## Expanding the Oxlint configuration
+You need Node 24.15 or later.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Open the address it prints. By default the data is mocked, so no backend is needed, and reloading the page resets it.
+
+## What you should know
+
+- **The backend is not connected yet.** The app has only been run against mocks, built from the backend spec in `specs/AFFIRM_WEB_APP_3/spec.md`.
+- **There is no login screen.** Sign-in is a cookie holding a token, and a gateway turns it into the operator header. Locally the app sends operator 1 itself.
+- **QA, staging and production URLs are placeholders** (`*.invalid`).
+- **Check [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md)** before going live, in particular CSRF protection.
+- **Money is in US dollars.** The API uses cents, and basis points for interest rates.
+
+## Using a local backend
+
+The dev server forwards `/affirm-app` to `http://localhost:8080`. To turn the mocks off, create `.env.development.local`:
+
+```
+VITE_ENABLE_MOCKS=false
+```
+
+More in [docs/environments.md](docs/environments.md).
+
+## Checks
+
+| Command | What it runs | When |
+| --- | --- | --- |
+| `npm run test` | Unit tests | While working |
+| `npm run verify` | Lint, tests with 100% coverage, build, security checks, Sonar | Before a task is finished |
+| `npm run verify:close` | `verify` plus end-to-end tests | When closing a ticket |
+
+`verify` needs some setup:
+
+- **Docker** running, for the security checks ([docs/security.md](docs/security.md)).
+- **SonarQube** running at `http://localhost:9000`, with `SONAR_TOKEN` set in your shell profile, never in this repository ([docs/sonar.md](docs/sonar.md)).
+
+End-to-end tests also need Microsoft Edge and, once per machine:
+
+```sh
+npx playwright install chromium webkit
+```
+
+## How we work
+
+A backend spec comes in, and the frontend for it is built as a ticket in `specs/AFFIRM_WEB_APP_<number>/`. The rules are in [docs/AGENTS.md](docs/AGENTS.md), with guides on [React](docs/react-best-practices.md), [styling](docs/styling.md), [testing](docs/testing.md), [QA](docs/qa.md) and [tickets](docs/tickets.md).
+
+## Project layout
+
+```
+src/app/        app shell
+src/features/   one directory per feature
+src/shared/     API client, components, theme
+src/config/     environment settings
+src/mocks/      mock backend
+e2e/            end-to-end tests
+specs/          tickets
+docs/           guides
+```
