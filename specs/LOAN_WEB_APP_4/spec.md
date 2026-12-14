@@ -9,7 +9,7 @@ None. Frontend only.
 
 ## Theme
 
-Inspired by a public payments website as seen on 2026-12-14. We take the colors and shapes, not the logo, images or fonts.
+Inspired by a public payments website, as seen on 2026-12-14. We take the colors and shapes, not the logo, images or fonts.
 
 | Token | Value | Use | Source |
 | --- | --- | --- | --- |
