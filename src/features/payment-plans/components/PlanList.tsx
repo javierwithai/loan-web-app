@@ -40,7 +40,9 @@ export function PlanList({ loading, plans, error, filtered, onRetire }: Props) {
             <th scope="col">Amounts</th>
             <th scope="col">Status</th>
             <th scope="col">Created (UTC)</th>
-            <th scope="col">Actions</th>
+            <th scope="col" className={styles.actions}>
+              Actions
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -57,8 +59,8 @@ export function PlanList({ loading, plans, error, filtered, onRetire }: Props) {
               <td data-label="Status">
                 <StatusBadge active={plan.status === 'ACTIVE'} />
               </td>
-              <td data-label="Created (UTC)">{plan.createdAt.slice(0, 10)}</td>
-              <td>
+              <td data-label="Created (UTC)" className={styles.createdDate}>{plan.createdAt.slice(0, 10)}</td>
+              <td className={styles.actions}>
                 {plan.status === 'ACTIVE' && (
                   <RetireButton code={plan.code} onConfirm={() => onRetire(plan)} />
                 )}
