@@ -26,9 +26,13 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), ...(mocksAllowed ? [] : [removeMockWorker()])],
     define: { __MOCKS_ALLOWED__: JSON.stringify(mocksAllowed) },
     // Local backend, reached through the dev server so no cross-origin setup is needed.
-    server: { proxy: { '/affirm-app': 'http://localhost:8080' } },
+    server: {
+      proxy: { '/affirm-app': process.env.BACKEND_PROXY_TARGET ?? 'http://localhost:8080' },
+    },
     test: {
       environment: 'jsdom',
+      // End-to-end tests in e2e/ belong to Playwright.
+      include: ['src/**/*.test.{ts,tsx}'],
       setupFiles: ['./src/test/setup.ts'],
       coverage: {
         provider: 'v8',
