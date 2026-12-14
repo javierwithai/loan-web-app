@@ -18,14 +18,24 @@ Run the app and verify, using mocks or the QA environment:
 - [ ] Loading, empty, error and success states
 - [ ] Invalid input, double submit and slow network
 - [ ] Keyboard-only navigation and visible focus
-- [ ] Mobile, tablet and desktop widths
-- [ ] Latest Chrome, Safari and Firefox
+- [ ] Visual check at phone, tablet and desktop widths
+- [ ] Safari on a real iPhone or Mac, when the change is visual or touches input
 - [ ] No console errors or warnings
 - [ ] No regression in related features
 
 ## End-to-end tests
 
-For critical user journeys, propose Playwright tests in the ticket plan. It is not installed yet.
+Playwright tests in `e2e/` run **when closing a ticket**: `npm run verify:close` (`verify`, then `test:e2e`).
+
+- Every user journey of a feature, with every error case. A ticket that adds or changes a journey updates these tests.
+- Against mocks only: each test serves the API from `src/mocks/handlers/` and forces errors with `page.route`. Nothing reaches a real backend.
+- Setups: Chrome (1366×768), Edge (1920×1080), Safari on Mac (1440×900), Android phone (360×800), iPhone (390×844), iPad portrait (768×1024) and landscape (1024×768). Firefox is not tested.
+- Safari, iPhone and iPad run on Playwright's WebKit with device settings. They are not real devices.
+- First time on a machine: `npx playwright install chromium webkit`; Microsoft Edge must be installed.
+
+## What stays manual
+
+Visual judgment, keyboard-only navigation, and an occasional check on a real iPhone and Mac.
 
 ## Recording results
 
@@ -42,6 +52,7 @@ Record steps to reproduce, expected result, actual result, environment and sever
 - [ ] 100% line and branch coverage
 - [ ] Sonar detects nothing
 - [ ] Security checks have no findings
+- [ ] End-to-end tests pass in every setup
 - [ ] Automated gate passes
 - [ ] QA results recorded
 - [ ] Docs and `.env.example` updated if affected
