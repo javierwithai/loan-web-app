@@ -11,6 +11,7 @@ beforeAll(() => {
 afterEach(() => {
   cleanup()
   server.resetHandlers()
+  server.events.removeAllListeners()
   resetPlans()
   vi.restoreAllMocks()
 })

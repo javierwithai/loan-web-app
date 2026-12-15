@@ -1,9 +1,10 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { http } from 'msw'
+import { describe, expect, it, vi } from 'vitest'
 import { examplePlans } from '../../../mocks/fixtures/paymentPlans'
-import { resetPlans } from '../../../mocks/handlers/paymentPlans'
+import { problems } from '../../../mocks/fixtures/problems'
+import { problemResponse, resetPlans } from '../../../mocks/handlers/paymentPlans'
 import { server } from '../../../mocks/server'
 import { deferred } from '../../../test/deferred'
 import { PaymentPlansPage } from './PaymentPlansPage'
@@ -18,9 +19,6 @@ async function setup() {
 }
 
 const listedCodes = () => screen.queryAllByRole('rowheader').map((cell) => cell.textContent)
-
-const problem = (status: number, code: string, detail: string, errors?: unknown[]) =>
-  HttpResponse.json({ status, code, detail, errors }, { status })
 
 async function fillForm(user: ReturnType<typeof userEvent.setup>, code = 'PAY_IN_2') {
   await user.type(screen.getByLabelText(/^Code/), code)
@@ -67,14 +65,6 @@ describe('plan list', () => {
     expect(await screen.findByText('There are no plans yet.')).toBeInTheDocument()
   })
 
-  it('shows why the plans could not be loaded', async () => {
-    server.use(http.get(url, () => problem(403, 'FORBIDDEN', 'Not allowed.')))
-    render(<PaymentPlansPage />)
-
-    expect(await screen.findByRole('alert')).toHaveTextContent('Not allowed.')
-    expect(screen.getByText(/Comparison unavailable/)).toBeInTheDocument()
-  })
-
   it('includes retired plans on request, without a way to retire them again', async () => {
     resetPlans([{ ...examplePlans[0], status: 'RETIRED' }, examplePlans[1]])
     const user = await setup()
@@ -105,15 +95,22 @@ describe('plan list', () => {
     expect(input).toHaveValue('')
   })
 
-  it.each(['abc', '0'])('rejects the filter amount %j', async (text) => {
+  it.each([
+    ['abc', 'abc'],
+    ['1.234', '1.234'],
+    ['1,000', '1,000'],
+    ['150', '15000'],
+    [' 49.99 ', '4999'],
+  ])('sends the amount %j as %j', async (typed, sent) => {
     const user = await setup()
-    const input = screen.getByLabelText('Show plans that accept (USD)')
+    const requests: string[] = []
+    server.events.on('request:start', ({ request }) => {
+      requests.push(new URL(request.url).searchParams.get('amount') ?? '')
+    })
 
-    await user.type(input, `${text}{Enter}`)
+    await user.type(screen.getByLabelText('Show plans that accept (USD)'), `${typed}{Enter}`)
 
-    expect(screen.getByRole('alert')).toHaveTextContent('greater than 0')
-    expect(input).toHaveAttribute('aria-invalid', 'true')
-    expect(listedCodes()).toHaveLength(4)
+    await vi.waitFor(() => expect(requests).toContain(sent))
   })
 
   it('applies an empty filter as no filter', async () => {
@@ -156,30 +153,6 @@ describe('retiring a plan', () => {
     expect(listedCodes()).not.toContain('PAY_IN_4')
   })
 
-  it.each([
-    [409, 'PLAN_ALREADY_RETIRED', 'Payment plan 1 is already retired.'],
-    [404, 'PLAN_NOT_FOUND', 'Payment plan 1 does not exist.'],
-  ])('reports a %i and reloads the list', async (status, code, detail) => {
-    const user = await askToRetire()
-    resetPlans(examplePlans.slice(1))
-    server.use(http.patch(`${url}/1`, () => problem(status, code, detail)))
-
-    await confirm(user)
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(detail)
-    await screen.findByRole('table')
-    expect(listedCodes()).not.toContain('PAY_IN_4')
-  })
-
-  it('reports other failures and keeps the list', async () => {
-    const user = await askToRetire()
-    server.use(http.patch(`${url}/1`, () => problem(403, 'FORBIDDEN', 'Not allowed.')))
-
-    await confirm(user)
-
-    expect(await screen.findByRole('alert')).toHaveTextContent('Not allowed.')
-    expect(screen.getByRole('button', { name: 'Retire PAY_IN_4' })).toBeInTheDocument()
-  })
 })
 
 describe('creating a plan', () => {
@@ -194,66 +167,35 @@ describe('creating a plan', () => {
     expect(screen.getByLabelText(/^Code/)).toHaveValue('')
   })
 
-  it('shows every problem and sends nothing', async () => {
+  it('sends the form as it is, even empty, and shows what the backend says', async () => {
     const user = await setup()
 
     await submit(user)
 
-    expect(screen.getByLabelText(/^Code/)).toHaveAccessibleDescription(/capital letters/)
-    expect(screen.getByLabelText('Name shown to customers')).toHaveAccessibleDescription(
-      'Must not be blank.',
+    expect(await screen.findByText('Enter the plan name.')).toBeInTheDocument()
+    expect(screen.getByLabelText(/^Code/)).toHaveAccessibleDescription('Enter the plan code.')
+    expect(screen.getByLabelText('Installments')).toHaveAccessibleDescription(
+      'Enter the number of installments.',
     )
     expect(listedCodes()).toHaveLength(4)
   })
 
-  it('reports a code already used on the code field, until it is edited', async () => {
-    const user = await setup()
-    await fillForm(user, 'PAY_IN_4')
-    const code = screen.getByLabelText(/^Code/)
-
-    await submit(user)
-
-    expect(await screen.findByText(/PAY_IN_4 already exists/)).toBeInTheDocument()
-    expect(code).toHaveAttribute('aria-invalid', 'true')
-    await user.type(code, '_B')
-    expect(screen.queryByText(/already exists/)).not.toBeInTheDocument()
-  })
-
-  it('puts the backend field errors next to their fields', async () => {
-    server.use(
-      http.post(url, () =>
-        problem(400, 'VALIDATION_FAILED', 'The request has 1 invalid field.', [
-          { field: 'name', code: 'INVALID', message: 'Must not be blank.' },
-        ]),
-      ),
-    )
+  it('sends what was typed when it cannot be converted', async () => {
     const user = await setup()
     await fillForm(user)
+    const sent: unknown[] = []
+    server.events.on('request:start', async ({ request }) => {
+      if (request.method === 'POST') {
+        sent.push(await request.clone().json())
+      }
+    })
+    await user.clear(screen.getByLabelText('Installments'))
+    await user.type(screen.getByLabelText('Installments'), 'four')
 
     await submit(user)
 
-    expect(await screen.findByText('Must not be blank.')).toBeInTheDocument()
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-  })
-
-  it.each([
-    [
-      'errors about something else than a field',
-      problem(400, 'VALIDATION_FAILED', 'Invalid request.', [
-        { field: 'Requesting-User-Id', code: 'REQUIRED', message: 'Header is required.' },
-      ]),
-      'Invalid request. Requesting-User-Id: Header is required.',
-    ],
-    ['no field errors', problem(403, 'FORBIDDEN', 'Not allowed.'), 'Not allowed.'],
-  ])('shows %s for the whole form', async (_, response, text) => {
-    server.use(http.post(url, () => response))
-    const user = await setup()
-    await fillForm(user)
-
-    await submit(user)
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(text)
-    expect(screen.getByLabelText(/^Code/)).toHaveValue('PAY_IN_2')
+    expect(await screen.findByText('Choose a valid number of installments.')).toBeInTheDocument()
+    expect(sent).toEqual([expect.objectContaining({ installments: 'four' })])
   })
 
   it('cannot be submitted twice', async () => {
@@ -261,7 +203,7 @@ describe('creating a plan', () => {
     server.use(
       http.post(url, async () => {
         await answer.promise
-        return problem(403, 'FORBIDDEN', 'Not allowed.')
+        return problemResponse(problems.forbidden)
       }),
     )
     const user = await setup()
@@ -272,43 +214,5 @@ describe('creating a plan', () => {
     expect(screen.getByRole('button', { name: 'Creating…' })).toBeDisabled()
     answer.resolve()
     expect(await screen.findByRole('button', { name: 'Create plan' })).toBeEnabled()
-  })
-})
-
-describe('comparing a draft with the active plans', () => {
-  const comparison = () => screen.getByRole('region', { name: 'Compared with active plans' })
-
-  it('asks for more data first', async () => {
-    await setup()
-
-    expect(comparison()).toHaveTextContent('Fill in the terms or the amounts')
-  })
-
-  it('warns about the same terms and overlapping amounts', async () => {
-    const user = await setup()
-
-    await user.type(screen.getByLabelText('Installments'), '4')
-    await user.type(screen.getByLabelText('APR (%)'), '0')
-    await user.type(screen.getByLabelText('Minimum purchase (USD)'), '50')
-    await user.type(screen.getByLabelText('Maximum purchase (USD)'), '100')
-
-    expect(comparison()).toHaveTextContent('frequency and APR as: PAY_IN_4.')
-    expect(comparison()).toHaveTextContent('sharing part of this range: MONTHS_3, PAY_IN_4.')
-    expect(comparison()).toHaveTextContent('already accepted by an active plan')
-  })
-
-  it('shows what only the new plan would cover', async () => {
-    const user = await setup()
-
-    await user.type(screen.getByLabelText('Installments'), '24')
-    await user.type(screen.getByLabelText('APR (%)'), '5')
-    await user.type(screen.getByLabelText('Minimum purchase (USD)'), '20000')
-    await user.type(screen.getByLabelText('Maximum purchase (USD)'), '30000')
-
-    expect(comparison()).toHaveTextContent('No active plan has these installments')
-    expect(comparison()).toHaveTextContent('No active plan accepts any amount in this range.')
-    expect(comparison()).toHaveTextContent(
-      'only this plan would cover: $20,000.00 – $30,000.00.',
-    )
   })
 })

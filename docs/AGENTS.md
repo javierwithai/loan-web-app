@@ -6,6 +6,15 @@ Guidance for agents and developers working on `loan-web-app`, a React 19 + TypeS
 
 The user provides a backend spec for a feature, and we implement the frontend for it. All work is done through tickets: one directory per ticket in `specs/`, named `LOAN_WEB_APP_<number>`.
 
+## Golden rule: no business rules in the frontend
+
+**We never, ever put a business rule in the frontend.** That includes validation that is business logic. The backend is the only place for it.
+
+- **The frontend validates nothing.** Not even that a field is filled in. It converts what the user typed into the API's units where that is possible (dollars to cents, percent to basis points), sends anything else exactly as typed, leaves out what is empty, and shows the backend's sentences as they are.
+- Ranges, limits, formats and lengths, required fields, comparisons between fields, uniqueness, permissions and calculations belong to the backend.
+- Never reword or rebuild a backend sentence. Show its `message`, or `detail` for a whole error, and decide by `code` only for whole errors that need a reaction, never for a field error.
+- **If the backend cannot provide the validation, the message or the data needed to do this properly, stop and tell the user.** Do not build a workaround in the frontend.
+
 ## Non-negotiable rules
 
 1. No feature work without a ticket directory.

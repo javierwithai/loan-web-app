@@ -46,7 +46,9 @@ export default defineConfig({
   webServer: {
     // A development build without the in-browser mocks: each test serves the mock API itself.
     command: `npx vite build --mode development --outDir ${app} && npx vite preview --outDir ${app} --port ${port} --strictPort`,
+    // Set here so that a developer's own .env.*.local files cannot change the test build.
     env: {
+      VITE_APP_ENV: 'development',
       VITE_ENABLE_MOCKS: 'false',
       VITE_API_BASE_URL: '/loan-app',
       VITE_DEV_OPERATOR_ID: '1',

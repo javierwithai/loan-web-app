@@ -1,13 +1,17 @@
 import {
   createButton,
   expect,
+  fieldProblems,
   fillPlan,
+  fulfillProblem,
   listedCodes,
   openPanel,
   PLANS_URL,
-  problem,
+  problems,
   test,
+  validationFailed,
 } from './fixtures'
+import { codeAlreadyExists } from '../src/mocks/fixtures/problems'
 
 const code = 'Code (for example PAY_IN_4)'
 
@@ -35,38 +39,79 @@ test('creates a plan with the right values and lists it', async ({ page }) => {
   await expect(page.getByLabel(code)).toHaveValue('')
 })
 
-test('shows every problem at once and sends nothing', async ({ page }) => {
+test('sends an empty form and shows every sentence the backend has for it', async ({ page }) => {
   await openPanel(page)
-  let posts = 0
-  page.on('request', (request) => (posts += request.method() === 'POST' ? 1 : 0))
+  const sent = page.waitForRequest((request) => request.method() === 'POST')
 
   await createButton(page).click()
 
-  for (const label of [code, 'Name shown to customers', 'Installments', 'APR (%)']) {
-    await expect(page.getByLabel(label)).toHaveAttribute('aria-invalid', 'true')
+  expect((await sent).postDataJSON()).toEqual({ code: '', name: '', frequency: 'BIWEEKLY' })
+  for (const [label, sentence] of [
+    [code, 'Enter the plan code.'],
+    ['Name shown to customers', 'Enter the plan name.'],
+    ['Installments', 'Enter the number of installments.'],
+    ['APR (%)', 'Enter the interest rate.'],
+    ['Minimum purchase (USD)', 'Enter the minimum purchase.'],
+    ['Maximum purchase (USD)', 'Enter the maximum purchase.'],
+  ]) {
+    await expect(page.getByLabel(label)).toHaveAccessibleDescription(sentence)
   }
-  await expect(page.getByLabel('Minimum purchase (USD)')).toHaveAttribute('aria-invalid', 'true')
-  await expect(page.getByLabel('Maximum purchase (USD)')).toHaveAttribute('aria-invalid', 'true')
-  expect(posts).toBe(0)
+  await expect(page.getByRole('alert')).toHaveCount(0)
 })
 
-for (const [label, value, message] of [
-  [code, 'pay in 4', /capital letters/],
-  ['Name shown to customers', '   ', /must not be blank/i],
-  ['Installments', '61', /between 1 and 60/],
-  ['APR (%)', '36.01', /between 0 and 36/],
-  ['Minimum purchase (USD)', '0', /greater than 0/],
-  ['Maximum purchase (USD)', '20', /greater than the minimum/],
+// What the form cannot convert goes to the backend as typed.
+for (const [label, field, value, problem] of [
+  ['Installments', 'installments', 'four', fieldProblems.installmentsInvalid],
+  ['APR (%)', 'aprBasisPoints', 'abc', { code: 'INVALID', message: 'Choose a valid interest rate.' }],
+  ['Minimum purchase (USD)', 'minAmount', '1,000', fieldProblems.minAmountNotGreater],
+  ['Maximum purchase (USD)', 'maxAmount', '1.234', fieldProblems.maxAmountNotGreater],
 ] as const) {
-  test(`rejects an invalid value: ${label}`, async ({ page }) => {
+  test(`sends ${label} as typed when it cannot be converted`, async ({ page }) => {
     await openPanel(page)
+    await page.route(PLANS_URL, (route) =>
+      route.fulfill(fulfillProblem(validationFailed({ ...problem, field }))),
+    )
     await fillPlan(page, { [label]: value })
+    const sent = page.waitForRequest((request) => request.method() === 'POST')
 
     await createButton(page).click()
 
-    await expect(page.getByLabel(label)).toHaveAccessibleDescription(message)
+    expect((await sent).postDataJSON()).toHaveProperty(field, value)
+    await expect(page.getByLabel(label)).toHaveAccessibleDescription(problem.message)
   })
 }
+
+test('sends values that break business rules and shows the backend sentences next to the fields', async ({
+  page,
+}) => {
+  const answer = validationFailed(
+    fieldProblems.codeFormat,
+    fieldProblems.installmentsOutOfRange,
+    fieldProblems.aprOutOfRange,
+    fieldProblems.maxAmountNotGreater,
+  )
+  await openPanel(page)
+  await page.route(PLANS_URL, (route) => route.fulfill(fulfillProblem(answer)))
+  await fillPlan(page, {
+    Code: 'bad code',
+    Installments: '0',
+    'APR (%)': '40',
+    'Maximum purchase (USD)': '20',
+  })
+  const sent = page.waitForRequest((request) => request.method() === 'POST')
+
+  await createButton(page).click()
+
+  expect((await sent).postDataJSON()).toMatchObject({ installments: 0, aprBasisPoints: 4000 })
+  for (const { message } of answer.errors!) {
+    await expect(page.getByText(message)).toBeVisible()
+  }
+  await expect(page.getByLabel('APR (%)')).toHaveAccessibleDescription(
+    fieldProblems.aprOutOfRange.message,
+  )
+  await expect(page.getByText(answer.detail)).toHaveCount(0)
+  await expect(page.getByRole('alert')).toHaveCount(0)
+})
 
 test('reports a code already used, until the code changes', async ({ page }) => {
   await openPanel(page)
@@ -74,9 +119,9 @@ test('reports a code already used, until the code changes', async ({ page }) => 
 
   await createButton(page).click()
 
-  await expect(page.getByLabel(code)).toHaveAccessibleDescription(/PAY_IN_4 already exists/)
+  await expect(page.getByLabel(code)).toHaveAccessibleDescription(codeAlreadyExists('PAY_IN_4').detail)
   await page.getByLabel(code).fill('PAY_IN_4_B')
-  await expect(page.getByText(/already exists/)).toHaveCount(0)
+  await expect(page.getByText(codeAlreadyExists('PAY_IN_4').detail)).toHaveCount(0)
 })
 
 test("reports a retired plan's code as used too", async ({ page }) => {
@@ -88,42 +133,18 @@ test("reports a retired plan's code as used too", async ({ page }) => {
 
   await createButton(page).click()
 
-  await expect(page.getByLabel(code)).toHaveAccessibleDescription(/MONTHS_3 already exists/)
-})
-
-test("puts the backend's field errors next to their fields", async ({ page }) => {
-  const fields = ['code', 'name', 'installments', 'aprBasisPoints', 'maxAmount']
-  await openPanel(page)
-  await page.route(PLANS_URL, (route) =>
-    route.fulfill(
-      problem(
-        400,
-        'VALIDATION_FAILED',
-        'The request has 5 invalid fields.',
-        fields.map((field) => ({ field, code: 'INVALID', message: `Server says no to ${field}.` })),
-      ),
-    ),
-  )
-  await fillPlan(page)
-
-  await createButton(page).click()
-
-  for (const field of fields) {
-    await expect(page.getByText(`Server says no to ${field}.`)).toBeVisible()
-  }
-  await expect(page.getByRole('alert')).toHaveCount(0)
+  await expect(page.getByLabel(code)).toHaveAccessibleDescription(codeAlreadyExists('MONTHS_3').detail)
 })
 
 for (const [name, answer, message] of [
+  ['an unknown user', fulfillProblem(problems.unknownUser), fieldProblems.unknownUser.message],
   [
-    'a header problem',
-    problem(400, 'VALIDATION_FAILED', 'Invalid request.', [
-      { field: 'Requesting-User-Id', code: 'REQUIRED', message: 'Header is required.' },
-    ]),
-    'Invalid request. Requesting-User-Id: Header is required.',
+    'a request that could not be read',
+    fulfillProblem(validationFailed(fieldProblems.unreadableBody)),
+    fieldProblems.unreadableBody.message,
   ],
-  ['a forbidden operator', problem(403, 'FORBIDDEN', 'Not allowed.'), 'Not allowed.'],
-  ['a server error', problem(500, 'UNKNOWN', 'Something broke.'), 'Something broke.'],
+  ['a forbidden operator', fulfillProblem(problems.forbidden), problems.forbidden.detail],
+  ['a server error', fulfillProblem(problems.internalError), problems.internalError.detail],
 ] as const) {
   test(`keeps the form and explains ${name}`, async ({ page }) => {
     await openPanel(page)
@@ -165,28 +186,4 @@ test('cannot be submitted twice on a slow network', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Creating…' })).toBeDisabled()
   answer()
   await expect(page.getByText('PAY_IN_2 was created.')).toBeVisible()
-})
-
-test('compares a draft with the active plans', async ({ page }) => {
-  await openPanel(page)
-  const comparison = page.getByRole('region', { name: 'Compared with active plans' })
-  await expect(comparison).toContainText('Fill in the terms or the amounts')
-
-  await fillPlan(page, {
-    Installments: '4',
-    'APR (%)': '0',
-    'Minimum purchase (USD)': '20',
-    'Maximum purchase (USD)': '100',
-  })
-  await expect(comparison).toContainText('frequency and APR as: PAY_IN_4.')
-  await expect(comparison).toContainText('sharing part of this range: MONTHS_3, PAY_IN_4.')
-  await expect(comparison).toContainText('only this plan would cover: $20.00 – $49.99.')
-
-  await fillPlan(page, {
-    Installments: '24',
-    'Minimum purchase (USD)': '20000',
-    'Maximum purchase (USD)': '30000',
-  })
-  await expect(comparison).toContainText('No active plan has these installments')
-  await expect(comparison).toContainText('No active plan accepts any amount in this range.')
 })

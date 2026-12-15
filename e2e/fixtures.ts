@@ -1,18 +1,19 @@
 import { test as base, expect, type Page } from '@playwright/test'
 import { getResponse } from 'msw'
 import { examplePlans } from '../src/mocks/fixtures/paymentPlans'
+import { fieldProblems, problems, validationFailed, type Problem } from '../src/mocks/fixtures/problems'
 import { createPaymentPlanHandlers, resetPlans } from '../src/mocks/handlers/paymentPlans'
 
-export { examplePlans, expect }
+export { examplePlans, expect, fieldProblems, problems, validationFailed }
 
 export const PLANS_URL = '**/loan-app/v1/payment-plans'
 
-/** A Problem Details answer, to force an error from the backend. */
-export function problem(status: number, code: string, detail: string, errors?: unknown[]) {
+/** The backend's answer to a problem, to force an error in a test. */
+export function fulfillProblem(problem: Problem) {
   return {
-    status,
+    status: problem.status,
     contentType: 'application/problem+json',
-    body: JSON.stringify({ status, code, detail, errors }),
+    body: JSON.stringify(problem),
   }
 }
 
