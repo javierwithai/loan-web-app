@@ -23,8 +23,8 @@ Use the next free integer after the highest existing `LOAN_WEB_APP_<number>`, st
 2. **Clarify.** List gaps and ambiguities in `plan.md` and ask the user. Do not guess the contract.
 3. **Plan.** Describe components, types, state, API calls, mocks and tests in `plan.md`. Agree on the plan before large changes.
 4. **Implement.** Build the feature with its mocks and unit tests together.
-5. **QA.** Follow the [QA guide](qa.md) and record results in the ticket's `qa.md`.
-6. **Close.** Set `Status: Done` in `spec.md`.
+5. **QA.** Run the end-to-end tests in Chrome only (`npm run test:e2e:chrome`), record the result in the ticket's `qa.md` and ask the user to do the QA. Follow the [QA guide](qa.md).
+6. **Close.** Only when the user says everything is ready: run `npm run verify:close` (every setup). When it passes, set `Status: Done` in `spec.md`. Never set `Done`, and never merge into `main`, before that.
 
 ## Status values
 
