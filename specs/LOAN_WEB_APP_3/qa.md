@@ -55,3 +55,17 @@ the app unregisters the mock worker.
 | Duplicate code and already retired on the real backend | Not run |
 | verify:close after the fix | Pass: 106 tests, 100% coverage, 281 end-to-end, 6 skipped by design |
 
+## Backend error sentences (2026-12-15)
+
+Wording taken from the backend's source (`ViolationMessages`, `ApiExceptionHandler`) because the backend was not
+running. Not yet checked against the running backend.
+
+| Check | Result |
+| --- | --- |
+| Unit tests: every kind of error where the UI shows one (`backendErrors.test.tsx`) | Pass |
+| Gap found and fixed: the Frequency field did not show backend errors | Fixed |
+| verify:close (133 unit tests, 100% coverage, Sonar and security clean, 281 end-to-end runs, 6 skipped by design) | Pass |
+
+## No checks in the form (2026-12-15)
+
+verify:close: 137 unit tests, 100% coverage, Sonar and security clean, 281 end-to-end runs (6 skipped by design). Pass.

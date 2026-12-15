@@ -1,12 +1,12 @@
 import { apiRequest } from '../../../shared/api/client'
-import type { NewPaymentPlan, PaymentPlan } from './types'
+import type { CreatePlanRequest, PaymentPlan } from './types'
 
 const PATH = '/v1/payment-plans'
 
 export interface PlanQuery {
   includeRetired?: boolean
-  /** Cents. */
-  amount?: number
+  /** Cents, or what the user typed if it cannot be converted. */
+  amount?: number | string
 }
 
 export function listPlans(
@@ -24,7 +24,7 @@ export function listPlans(
   return apiRequest(`${PATH}${query}`, { asOperator: includeRetired, signal })
 }
 
-export function createPlan(plan: NewPaymentPlan): Promise<PaymentPlan> {
+export function createPlan(plan: CreatePlanRequest): Promise<PaymentPlan> {
   return apiRequest(PATH, { method: 'POST', body: plan, asOperator: true })
 }
 

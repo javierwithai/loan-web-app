@@ -23,7 +23,7 @@ Open the address it prints. By default the data is mocked, so no backend is need
 
 ## What you should know
 
-- **No business rules live in the frontend.** The backend validates values, and the form shows its errors. See the golden rule in [docs/AGENTS.md](docs/AGENTS.md).
+- **No business rules live in the frontend.** The form sends what was typed, even if it is empty, and shows the sentences the backend answers with. See the golden rule in [docs/AGENTS.md](docs/AGENTS.md).
 - **Only reading has been tried against a real backend.** Creating and retiring plans have only run against mocks. The API is described in `specs/LOAN_WEB_APP_3/spec.md` and, with the backend running, at `http://localhost:8080/loan-app/swagger-ui/index.html`.
 - **There is no login screen.** Sign-in is a cookie holding a token, and a gateway turns it into the operator header. Locally the app sends operator 1 itself.
 - **QA, staging and production URLs are placeholders** (`*.invalid`).

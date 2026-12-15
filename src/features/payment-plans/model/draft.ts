@@ -1,4 +1,4 @@
-import type { Frequency, NewPaymentPlan } from '../api/types'
+import type { CreatePlanRequest, Frequency, NewPaymentPlan } from '../api/types'
 import { parseHundredths, parseWhole } from './format'
 
 export type PlanField = keyof NewPaymentPlan
@@ -17,43 +17,20 @@ export const EMPTY_FORM: FormValues = {
   maxAmount: '',
 }
 
-export interface Draft {
-  /** Only the fields that could be read. */
-  plan: Partial<NewPaymentPlan>
-  errors: FieldErrors
+// Golden rule (docs/AGENTS.md): the frontend validates nothing. It converts what was typed to the API's units
+// when it can, leaves out what is empty and sends anything else as typed. The backend judges all of it.
+function read(text: string, convert: (text: string) => number | undefined): number | string | undefined {
+  return text.trim() === '' ? undefined : (convert(text) ?? text)
 }
 
-// Golden rule (docs/AGENTS.md): no business rules here. This only checks that each field has a
-// value and that the value can be converted to what the API takes. The backend validates the rest.
-export function readDraft(values: FormValues): Draft {
-  const plan: Partial<NewPaymentPlan> = { frequency: values.frequency as Frequency }
-  const errors: FieldErrors = {}
-
-  function read<F extends PlanField>(
-    field: F,
-    convert: (text: string) => NewPaymentPlan[F] | undefined,
-    unreadable = '',
-  ) {
-    const text = values[field]
-    if (text.trim() === '') {
-      errors[field] = 'Required.'
-      return
-    }
-    const value = convert(text)
-    if (value === undefined) {
-      errors[field] = unreadable
-    } else {
-      plan[field] = value
-    }
+export function toRequest(values: FormValues): CreatePlanRequest {
+  return {
+    code: values.code,
+    name: values.name,
+    frequency: values.frequency as Frequency,
+    installments: read(values.installments, parseWhole),
+    aprBasisPoints: read(values.aprBasisPoints, parseHundredths),
+    minAmount: read(values.minAmount, parseHundredths),
+    maxAmount: read(values.maxAmount, parseHundredths),
   }
-
-  const decimal = 'Enter a number with up to 2 decimals.'
-  read('code', (text) => text)
-  read('name', (text) => text)
-  read('installments', parseWhole, 'Enter a whole number.')
-  read('aprBasisPoints', parseHundredths, decimal)
-  read('minAmount', parseHundredths, decimal)
-  read('maxAmount', parseHundredths, decimal)
-
-  return { plan, errors }
 }

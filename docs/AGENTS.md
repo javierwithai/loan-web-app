@@ -10,8 +10,9 @@ The user provides a backend spec for a feature, and we implement the frontend fo
 
 **We never, ever put a business rule in the frontend.** That includes validation that is business logic. The backend is the only place for it.
 
-- The frontend may check that a field has a value, and that the value can be converted to the type the API takes (a number, a whole number, a number of decimals the unit can hold).
-- Ranges, limits, formats and lengths of business values, comparisons between fields, uniqueness, permissions and calculations belong to the backend. Show its errors.
+- **The frontend validates nothing.** Not even that a field is filled in. It converts what the user typed into the API's units where that is possible (dollars to cents, percent to basis points), sends anything else exactly as typed, leaves out what is empty, and shows the backend's sentences as they are.
+- Ranges, limits, formats and lengths, required fields, comparisons between fields, uniqueness, permissions and calculations belong to the backend.
+- Never reword or rebuild a backend sentence. Show its `message`, or `detail` for a whole error, and decide by `code` only for whole errors that need a reaction, never for a field error.
 - **If the backend cannot provide the validation, the message or the data needed to do this properly, stop and tell the user.** Do not build a workaround in the frontend.
 
 ## Non-negotiable rules
