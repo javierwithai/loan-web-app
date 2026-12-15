@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import styles from './Message.module.css'
 
 interface Props {
-  readonly tone: 'error' | 'success'
+  readonly tone: 'error' | 'success' | 'info'
   readonly id?: string
   readonly role?: 'alert' | 'status'
   readonly children: ReactNode

@@ -31,3 +31,15 @@ export function parseHundredths(text: string): number | undefined {
   const hundredths = Number(whole) * 100 + Number(fraction.padEnd(2, '0'))
   return sign ? -hundredths : hundredths
 }
+
+const longDate = new Intl.DateTimeFormat('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'UTC',
+})
+
+/** Shows a `yyyy-mm-dd` date as the backend's sentences do, such as "April 30, 2026". Same day in every time zone. */
+export function formatDate(isoDate: string): string {
+  return longDate.format(new Date(`${isoDate}T00:00:00Z`))
+}

@@ -2,7 +2,7 @@ import { Message } from '../../../shared/components/Message/Message'
 import { StatusBadge } from '../../../shared/components/StatusBadge/StatusBadge'
 import type { PaymentPlan } from '../api/types'
 import type { PlansState } from '../hooks/usePlans'
-import { formatApr, formatCents, FREQUENCY_LABELS } from '../model/format'
+import { formatApr, formatCents, FREQUENCY_LABELS } from '../../../shared/format'
 import styles from './PlanList.module.css'
 import { RetireButton } from './RetireButton'
 

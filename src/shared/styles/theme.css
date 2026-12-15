@@ -21,8 +21,10 @@
   --font-family: system-ui, sans-serif;
   --font-weight-heading: 300;
   --font-weight-strong: 600;
+  --font-weight-bolder: 700;
   --font-size-small: 0.875rem;
   --font-size-title: 1.5rem;
+  --font-size-title-large: 1.875rem;
   --font-size-display: 2.5rem;
 
   --space-1: 0.25rem;

@@ -8,7 +8,7 @@ import { Message } from '../../../shared/components/Message/Message'
 import { createPlan } from '../api/paymentPlans'
 import type { PaymentPlan } from '../api/types'
 import { EMPTY_FORM, toRequest, type FieldErrors, type PlanField } from '../model/draft'
-import { FREQUENCY_LABELS } from '../model/format'
+import { FREQUENCY_LABELS } from '../../../shared/format'
 import { FormField } from './FormField'
 
 interface Props {

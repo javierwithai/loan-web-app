@@ -1,0 +1,13 @@
+.optionsForm {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* The fields side by side, wrapping on narrow screens. */
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3) var(--space-4);
+}

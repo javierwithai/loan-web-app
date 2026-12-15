@@ -1,5 +1,5 @@
 import type { CreatePlanRequest, Frequency, NewPaymentPlan } from '../api/types'
-import { parseHundredths, parseWhole } from './format'
+import { parseHundredths, parseWhole } from '../../../shared/format'
 
 export type PlanField = keyof NewPaymentPlan
 

@@ -1,0 +1,55 @@
+.slot {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: appear 1.2s ease-out;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-3));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Room below the panel, so the page can always scroll until the panel is at the top. */
+.last {
+  min-height: 100dvh;
+}
+
+.content {
+  min-height: 0;
+  overflow: hidden;
+  /* Keeps focus rings and shadows of what is inside from being cut off. */
+  padding: var(--space-1);
+  margin: calc(-1 * var(--space-1));
+}
+
+/* Fades and folds away slowly. It is then out of reach (see `inert` in PanelSlot.tsx). */
+.outdated {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  min-height: 0;
+  /* Takes back the gap the screen leaves between panels. */
+  margin-top: calc(-1 * var(--space-4));
+  visibility: hidden;
+  animation: none;
+  transition:
+    grid-template-rows 1.4s ease-in-out,
+    opacity 1s ease-in-out,
+    min-height 1.4s ease-in-out,
+    margin-top 1.4s ease-in-out,
+    visibility 0s 1.4s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot,
+  .outdated {
+    animation: none;
+    transition: none;
+  }
+}
