@@ -218,7 +218,7 @@ The plan used in the examples is `PAY_IN_4` (id 1): `{ "id": 1, "code": "PAY_IN_
 - [x] An operator can create a plan; the spec's value rules and the backend's field errors are shown per field
 - [x] A duplicate code is reported on the code field
 - [x] An operator can retire a plan after confirming; already retired and missing plans are reported
-- [x] While creating a plan, the operator sees how it compares with the active plans
+- ~~While creating a plan, the operator sees how it compares with the active plans~~ (removed, see Changes)
 - [x] Loading, empty and error states are handled
 
 ## Our notes
@@ -233,6 +233,17 @@ The plan used in the examples is `PAY_IN_4` (id 1): `{ "id": 1, "code": "PAY_IN_
 Editing or deleting plans, quotes, payment schedules, usage or revenue figures, login.
 
 ## Changes
+
+- 2026-12-14: the plan comparison was removed, because it was business logic in the frontend. It is pending in
+  LOAN_WEB_APP_7.
+
+- 2026-12-14: the user set a golden rule: no business rules in the frontend. The acceptance criterion "the spec's value
+  rules ... are shown per field" now means the backend's errors are shown per field. The form only checks that values
+  are present and convertible.
+
+- 2026-12-14: checked against the running backend's API description (`/loan-app/v3/api-docs`). Paths, header, fields and
+  status codes match. A missing or invalid header is reported in `errors`, with a generic `detail`; the app now shows
+  both, and the mock answers the same way.
 
 - 2026-12-14: the caller header is now `Requesting-User-Id` instead of `Requesting-Operator-Id`. The backend spec above
   is left as received. The app only sends it locally, standing in for the gateway. Assumed unchanged: it is a number,

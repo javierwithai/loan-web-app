@@ -1,5 +1,5 @@
 import { resetPlans } from '../src/mocks/handlers/paymentPlans'
-import { examplePlans, expect, listedCodes, openPanel, problem, test } from './fixtures'
+import { examplePlans, expect, listedCodes, missingHeader, missingHeaderText, openPanel, problem, test } from './fixtures'
 import type { Page } from '@playwright/test'
 
 const PLAN_URL = '**/loan-app/v1/payment-plans/1'
@@ -57,7 +57,7 @@ test('reports a plan that no longer exists, and reloads', async ({ page }) => {
 
 for (const [name, answer, message] of [
   ['a forbidden operator', problem(403, 'FORBIDDEN', 'Not allowed.'), 'Not allowed.'],
-  ['a missing header', problem(400, 'VALIDATION_FAILED', 'Header is required.'), 'Header is required.'],
+  ['a missing header', missingHeader, missingHeaderText],
   ['a server error', problem(500, 'UNKNOWN', 'Something broke.'), 'Something broke.'],
 ] as const) {
   test(`keeps the plan and explains ${name}`, async ({ page }) => {

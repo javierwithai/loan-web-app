@@ -72,7 +72,6 @@ describe('plan list', () => {
     render(<PaymentPlansPage />)
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Not allowed.')
-    expect(screen.getByText(/Comparison unavailable/)).toBeInTheDocument()
   })
 
   it('includes retired plans on request, without a way to retire them again', async () => {
@@ -105,15 +104,30 @@ describe('plan list', () => {
     expect(input).toHaveValue('')
   })
 
-  it.each(['abc', '0'])('rejects the filter amount %j', async (text) => {
+  it.each(['abc', '1.234'])('rejects the filter amount %j', async (text) => {
     const user = await setup()
     const input = screen.getByLabelText('Show plans that accept (USD)')
 
     await user.type(input, `${text}{Enter}`)
 
-    expect(screen.getByRole('alert')).toHaveTextContent('greater than 0')
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter a number')
     expect(input).toHaveAttribute('aria-invalid', 'true')
     expect(listedCodes()).toHaveLength(4)
+  })
+
+  it('sends any number and shows what the backend says about it', async () => {
+    const user = await setup()
+    server.use(
+      http.get(url, () =>
+        problem(400, 'VALIDATION_FAILED', 'The request has 1 invalid field.', [
+          { field: 'amount', code: 'INVALID', message: 'Must be greater than 0.' },
+        ]),
+      ),
+    )
+
+    await user.type(screen.getByLabelText('Show plans that accept (USD)'), '0{Enter}')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('amount: Must be greater than 0.')
   })
 
   it('applies an empty filter as no filter', async () => {
@@ -171,6 +185,23 @@ describe('retiring a plan', () => {
     expect(listedCodes()).not.toContain('PAY_IN_4')
   })
 
+  it('says which header the backend rejected', async () => {
+    const user = await askToRetire()
+    server.use(
+      http.patch(`${url}/1`, () =>
+        problem(400, 'VALIDATION_FAILED', 'The request has 1 invalid field.', [
+          { field: 'Requesting-User-Id', code: 'REQUIRED', message: 'Header is required.' },
+        ]),
+      ),
+    )
+
+    await confirm(user)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The request has 1 invalid field. Requesting-User-Id: Header is required.',
+    )
+  })
+
   it('reports other failures and keeps the list', async () => {
     const user = await askToRetire()
     server.use(http.patch(`${url}/1`, () => problem(403, 'FORBIDDEN', 'Not allowed.')))
@@ -199,9 +230,9 @@ describe('creating a plan', () => {
 
     await submit(user)
 
-    expect(screen.getByLabelText(/^Code/)).toHaveAccessibleDescription(/capital letters/)
+    expect(screen.getByLabelText(/^Code/)).toHaveAccessibleDescription('Required.')
     expect(screen.getByLabelText('Name shown to customers')).toHaveAccessibleDescription(
-      'Must not be blank.',
+      'Required.',
     )
     expect(listedCodes()).toHaveLength(4)
   })
@@ -272,43 +303,5 @@ describe('creating a plan', () => {
     expect(screen.getByRole('button', { name: 'Creating…' })).toBeDisabled()
     answer.resolve()
     expect(await screen.findByRole('button', { name: 'Create plan' })).toBeEnabled()
-  })
-})
-
-describe('comparing a draft with the active plans', () => {
-  const comparison = () => screen.getByRole('region', { name: 'Compared with active plans' })
-
-  it('asks for more data first', async () => {
-    await setup()
-
-    expect(comparison()).toHaveTextContent('Fill in the terms or the amounts')
-  })
-
-  it('warns about the same terms and overlapping amounts', async () => {
-    const user = await setup()
-
-    await user.type(screen.getByLabelText('Installments'), '4')
-    await user.type(screen.getByLabelText('APR (%)'), '0')
-    await user.type(screen.getByLabelText('Minimum purchase (USD)'), '50')
-    await user.type(screen.getByLabelText('Maximum purchase (USD)'), '100')
-
-    expect(comparison()).toHaveTextContent('frequency and APR as: PAY_IN_4.')
-    expect(comparison()).toHaveTextContent('sharing part of this range: MONTHS_3, PAY_IN_4.')
-    expect(comparison()).toHaveTextContent('already accepted by an active plan')
-  })
-
-  it('shows what only the new plan would cover', async () => {
-    const user = await setup()
-
-    await user.type(screen.getByLabelText('Installments'), '24')
-    await user.type(screen.getByLabelText('APR (%)'), '5')
-    await user.type(screen.getByLabelText('Minimum purchase (USD)'), '20000')
-    await user.type(screen.getByLabelText('Maximum purchase (USD)'), '30000')
-
-    expect(comparison()).toHaveTextContent('No active plan has these installments')
-    expect(comparison()).toHaveTextContent('No active plan accepts any amount in this range.')
-    expect(comparison()).toHaveTextContent(
-      'only this plan would cover: $20,000.00 – $30,000.00.',
-    )
   })
 })

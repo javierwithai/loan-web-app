@@ -13,15 +13,21 @@ export const FREQUENCY_LABELS = {
   MONTHLY: 'Monthly',
 } as const
 
+export function parseWhole(text: string): number | undefined {
+  return /^-?\d{1,12}$/.test(text.trim()) ? Number(text) : undefined
+}
+
 /**
  * Reads a number with up to two decimals as an integer number of hundredths
  * (dollars to cents, percent to basis points) without floating point rounding.
+ * The sign is kept: whether a value is allowed is for the backend to say.
  */
 export function parseHundredths(text: string): number | undefined {
-  const match = /^(\d{1,12})(?:\.(\d{1,2}))?$/.exec(text.trim())
+  const match = /^(-?)(\d{1,12})(?:\.(\d{1,2}))?$/.exec(text.trim())
   if (!match) {
     return undefined
   }
-  const [, whole, fraction = ''] = match
-  return Number(whole) * 100 + Number(fraction.padEnd(2, '0'))
+  const [, sign, whole, fraction = ''] = match
+  const hundredths = Number(whole) * 100 + Number(fraction.padEnd(2, '0'))
+  return sign ? -hundredths : hundredths
 }

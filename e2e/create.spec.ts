@@ -51,14 +51,12 @@ test('shows every problem at once and sends nothing', async ({ page }) => {
 })
 
 for (const [label, value, message] of [
-  [code, 'pay in 4', /capital letters/],
-  ['Name shown to customers', '   ', /must not be blank/i],
-  ['Installments', '61', /between 1 and 60/],
-  ['APR (%)', '36.01', /between 0 and 36/],
-  ['Minimum purchase (USD)', '0', /greater than 0/],
-  ['Maximum purchase (USD)', '20', /greater than the minimum/],
+  ['Installments', '1.5', 'Enter a whole number.'],
+  ['APR (%)', 'abc', 'Enter a number with up to 2 decimals.'],
+  ['Minimum purchase (USD)', '1,000', 'Enter a number with up to 2 decimals.'],
+  ['Maximum purchase (USD)', '1.234', 'Enter a number with up to 2 decimals.'],
 ] as const) {
-  test(`rejects an invalid value: ${label}`, async ({ page }) => {
+  test(`does not send a value it cannot read: ${label}`, async ({ page }) => {
     await openPanel(page)
     await fillPlan(page, { [label]: value })
 
@@ -67,6 +65,36 @@ for (const [label, value, message] of [
     await expect(page.getByLabel(label)).toHaveAccessibleDescription(message)
   })
 }
+
+// The answer below is the real backend's to these values.
+test('sends values that break business rules and shows what the backend says', async ({ page }) => {
+  const errors = [
+    ['code', 'Only capital letters, digits and _, starting with a letter.'],
+    ['installments', 'Must be between 1 and 60.'],
+    ['aprBasisPoints', 'Must be between 0 and 3600.'],
+    ['maxAmount', 'Must be greater than minAmount.'],
+  ].map(([field, message]) => ({ field, code: 'INVALID', message }))
+  await openPanel(page)
+  await page.route(PLANS_URL, (route) =>
+    route.fulfill(
+      problem(400, 'VALIDATION_FAILED', 'The request has 4 invalid fields.', errors),
+    ),
+  )
+  await fillPlan(page, {
+    Code: 'bad code',
+    Installments: '0',
+    'APR (%)': '40',
+    'Maximum purchase (USD)': '20',
+  })
+  const sent = page.waitForRequest((request) => request.method() === 'POST')
+
+  await createButton(page).click()
+
+  expect((await sent).postDataJSON()).toMatchObject({ installments: 0, aprBasisPoints: 4000 })
+  for (const { message } of errors) {
+    await expect(page.getByText(message)).toBeVisible()
+  }
+})
 
 test('reports a code already used, until the code changes', async ({ page }) => {
   await openPanel(page)
@@ -165,28 +193,4 @@ test('cannot be submitted twice on a slow network', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Creating…' })).toBeDisabled()
   answer()
   await expect(page.getByText('PAY_IN_2 was created.')).toBeVisible()
-})
-
-test('compares a draft with the active plans', async ({ page }) => {
-  await openPanel(page)
-  const comparison = page.getByRole('region', { name: 'Compared with active plans' })
-  await expect(comparison).toContainText('Fill in the terms or the amounts')
-
-  await fillPlan(page, {
-    Installments: '4',
-    'APR (%)': '0',
-    'Minimum purchase (USD)': '20',
-    'Maximum purchase (USD)': '100',
-  })
-  await expect(comparison).toContainText('frequency and APR as: PAY_IN_4.')
-  await expect(comparison).toContainText('sharing part of this range: MONTHS_3, PAY_IN_4.')
-  await expect(comparison).toContainText('only this plan would cover: $20.00 – $49.99.')
-
-  await fillPlan(page, {
-    Installments: '24',
-    'Minimum purchase (USD)': '20000',
-    'Maximum purchase (USD)': '30000',
-  })
-  await expect(comparison).toContainText('No active plan has these installments')
-  await expect(comparison).toContainText('No active plan accepts any amount in this range.')
 })

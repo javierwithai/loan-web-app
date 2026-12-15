@@ -2,6 +2,8 @@ import {
   examplePlans,
   expect,
   listedCodes,
+  missingHeader,
+  missingHeaderText,
   openPanel,
   PLANS_URL,
   problem,
@@ -52,12 +54,11 @@ test('shows that plans are loading', async ({ page }) => {
   await page.goto('/')
 
   await expect(page.getByText('Loading plans…')).toBeVisible()
-  await expect(page.getByText('Loading active plans…')).toBeVisible()
 })
 
 for (const [name, answer, message] of [
   ['a forbidden operator', problem(403, 'FORBIDDEN', 'Not allowed.'), 'Not allowed.'],
-  ['a missing header', problem(400, 'VALIDATION_FAILED', 'Header is required.'), 'Header is required.'],
+  ['a missing header', missingHeader, missingHeaderText],
   ['a server error', problem(500, 'UNKNOWN', 'Something broke.'), 'Something broke.'],
   [
     'a gateway page instead of an API answer',
@@ -71,7 +72,6 @@ for (const [name, answer, message] of [
     await page.goto('/')
 
     await expect(page.getByRole('alert')).toHaveText(message)
-    await expect(page.getByText(/Comparison unavailable/)).toBeVisible()
   })
 }
 
@@ -108,10 +108,10 @@ test('filters by purchase amount, limits included, and clears', async ({ page })
 test('rejects an invalid filter amount and keeps the list', async ({ page }) => {
   await openPanel(page)
 
-  for (const amount of ['abc', '0', '-5', '1.234']) {
+  for (const amount of ['abc', '1.234']) {
     await page.getByLabel(filter).fill(amount)
     await page.getByRole('button', { name: 'Apply' }).click()
-    await expect(page.getByRole('alert')).toContainText('greater than 0')
+    await expect(page.getByRole('alert')).toContainText('Enter a number')
     await expect(listedCodes(page)).toHaveText(ALL)
   }
 })
@@ -169,4 +169,35 @@ test('centers every column header and value in the table layout', async ({ page,
     .evaluateAll((cells) => cells.map((cell) => getComputedStyle(cell).textAlign))
 
   expect(new Set(alignments)).toEqual(new Set(['center']))
+})
+
+test('removes a mock worker left in the browser when mocks are off', async ({ page }) => {
+  await openPanel(page)
+  const registrations = () =>
+    page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.register('/mockServiceWorker.js')
+    await navigator.serviceWorker.ready
+  })
+  expect(await registrations()).toBe(1)
+
+  await page.reload()
+
+  await expect.poll(registrations).toBe(0)
+})
+
+test('lets the backend judge a filter amount', async ({ page }) => {
+  await openPanel(page)
+  await page.route(`${PLANS_URL}?amount=0`, (route) =>
+    route.fulfill(
+      problem(400, 'VALIDATION_FAILED', 'The request has 1 invalid field.', [
+        { field: 'amount', code: 'INVALID', message: 'Must be greater than 0.' },
+      ]),
+    ),
+  )
+
+  await page.getByLabel(filter).fill('0')
+  await page.getByRole('button', { name: 'Apply' }).click()
+
+  await expect(page.getByRole('alert')).toContainText('amount: Must be greater than 0.')
 })

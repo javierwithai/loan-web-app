@@ -1,5 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ApiError } from '../../../shared/api/client'
 import { deferred } from '../../../test/deferred'
 import { listPlans } from '../api/paymentPlans'
 import type { PaymentPlan } from '../api/types'
@@ -38,7 +39,7 @@ describe('usePlans', () => {
   it('reports a failure', async () => {
     const { result } = renderHook(() => usePlans(false, undefined, 0))
 
-    await act(async () => answers[0].reject(new Error('Nope.')))
+    await act(async () => answers[0].reject(new ApiError(500, 'UNKNOWN', 'Nope.')))
 
     expect(result.current).toEqual({ loading: false, error: 'Nope.' })
   })

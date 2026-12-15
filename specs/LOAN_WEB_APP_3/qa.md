@@ -38,3 +38,20 @@ Low: after retiring a plan the list reloads and keyboard focus is not restored.
 | verify (lint, coverage, build, security, sonar) | Pass: 105 tests, 100% coverage, 0 open issues |
 | test:e2e | Pass: 281, 6 skipped by design, run with 2 workers |
 | Real backend | Not run |
+
+## Bug: leftover mock worker (2026-12-14)
+
+Steps: use the app with mocks, then turn them off. Expected: requests reach the backend directly. Actual: the old worker
+stayed, and the console showed a failed `FetchEvent`. Environment: development. Severity: low. Fixed: with mocks off,
+the app unregisters the mock worker.
+
+## Real backend (2026-12-14, local)
+
+| Check | Result |
+| --- | --- |
+| List, show retired, amount filter from the app | Pass, database empty |
+| Error answers: 400 header and values, 403, 404 (direct requests that change nothing) | Pass |
+| Create and retire a real plan | Not run: it would add permanent data |
+| Duplicate code and already retired on the real backend | Not run |
+| verify:close after the fix | Pass: 106 tests, 100% coverage, 281 end-to-end, 6 skipped by design |
+

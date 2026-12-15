@@ -18,6 +18,11 @@ export class ApiError extends Error {
     this.code = code
     this.errors = errors
   }
+
+  /** The message plus each field error, for places that have no form to show them in. */
+  get explanation(): string {
+    return [this.message, ...this.errors.map((e) => `${e.field}: ${e.message}`)].join(' ')
+  }
 }
 
 interface ProblemDetails {
