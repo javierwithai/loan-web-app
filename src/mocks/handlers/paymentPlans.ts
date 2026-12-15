@@ -1,6 +1,16 @@
 import { http, HttpResponse, type RequestHandler } from 'msw'
 import type { NewPaymentPlan, PaymentPlan } from '../../features/payment-plans/api/types'
 import { examplePlans } from '../fixtures/paymentPlans'
+import {
+  codeAlreadyExists,
+  fieldProblems,
+  invalidProblem,
+  problems,
+  requiredProblem,
+  validationFailed,
+  type FieldProblem,
+  type Problem,
+} from '../fixtures/problems'
 
 let plans: PaymentPlan[] = []
 
@@ -10,22 +20,44 @@ export function resetPlans(seed: PaymentPlan[] = examplePlans): void {
 
 resetPlans()
 
-function problem(status: number, code: string, detail: string) {
-  return HttpResponse.json(
-    { status, code, detail },
-    { status, headers: { 'Content-Type': 'application/problem+json' } },
-  )
+export function problemResponse(problem: Problem) {
+  return HttpResponse.json(problem, {
+    status: problem.status,
+    headers: { 'Content-Type': 'application/problem+json' },
+  })
 }
 
 function operatorProblem(request: Request) {
   const id = request.headers.get('Requesting-User-Id')
   if (id === null) {
-    return problem(400, 'VALIDATION_FAILED', 'Header is required.')
+    return problemResponse(problems.unknownUser)
   }
   if (id !== '1') {
-    return problem(403, 'FORBIDDEN', 'The requesting user is not allowed to perform this operation.')
+    return problemResponse(problems.forbidden)
   }
   return undefined
+}
+
+const TEXT_FIELDS = ['code', 'name'] as const
+const NUMBER_FIELDS = ['installments', 'aprBasisPoints', 'minAmount', 'maxAmount'] as const
+
+// Like the real backend, the mock refuses what it cannot read: missing fields and values of the wrong type. It does
+// not know the business rules, so it accepts any number.
+function unreadable(body: Record<string, unknown>): FieldProblem[] {
+  const found: FieldProblem[] = []
+  for (const field of TEXT_FIELDS) {
+    if (typeof body[field] !== 'string' || body[field].trim() === '') {
+      found.push(requiredProblem(field))
+    }
+  }
+  for (const field of NUMBER_FIELDS) {
+    if (body[field] === undefined) {
+      found.push(requiredProblem(field))
+    } else if (typeof body[field] !== 'number') {
+      found.push(invalidProblem(field))
+    }
+  }
+  return found
 }
 
 // A factory, so the end-to-end tests can reuse these handlers outside the app.
@@ -40,6 +72,10 @@ export function createPaymentPlanHandlers(apiBaseUrl: string): RequestHandler[] 
         return denied
       }
       const amount = params.has('amount') ? Number(params.get('amount')) : undefined
+      // The backend takes whole cents.
+      if (amount !== undefined && !Number.isInteger(amount)) {
+        return problemResponse(validationFailed(fieldProblems.amountNotANumber))
+      }
       const found = plans
         .filter((plan) => includeRetired || plan.status === 'ACTIVE')
         .filter(
@@ -55,13 +91,13 @@ export function createPaymentPlanHandlers(apiBaseUrl: string): RequestHandler[] 
       if (denied) {
         return denied
       }
-      const body = (await request.json()) as NewPaymentPlan
+      const body = (await request.json()) as NewPaymentPlan & Record<string, unknown>
+      const missing = unreadable(body)
+      if (missing.length > 0) {
+        return problemResponse(validationFailed(...missing))
+      }
       if (plans.some((plan) => plan.code === body.code)) {
-        return problem(
-          409,
-          'PLAN_CODE_ALREADY_EXISTS',
-          `A payment plan with code ${body.code} already exists.`,
-        )
+        return problemResponse(codeAlreadyExists(body.code))
       }
       const created: PaymentPlan = {
         ...body,
@@ -80,10 +116,10 @@ export function createPaymentPlanHandlers(apiBaseUrl: string): RequestHandler[] 
       }
       const plan = plans.find((candidate) => candidate.id === Number(params.planId))
       if (!plan) {
-        return problem(404, 'PLAN_NOT_FOUND', `Payment plan ${String(params.planId)} does not exist.`)
+        return problemResponse(problems.planNotFound)
       }
       if (plan.status === 'RETIRED') {
-        return problem(409, 'PLAN_ALREADY_RETIRED', `Payment plan ${plan.id} is already retired.`)
+        return problemResponse(problems.alreadyRetired)
       }
       plan.status = 'RETIRED'
       return HttpResponse.json(plan)

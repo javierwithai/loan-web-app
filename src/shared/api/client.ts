@@ -3,6 +3,9 @@ import { env } from '../../config/env'
 export interface FieldError {
   field: string
   code: string
+  /** The limits of the rule, in API units. The app shows `message` and does not use these. */
+  params?: Record<string, unknown>
+  /** A sentence for the user, written by the backend. */
   message: string
 }
 
@@ -17,6 +20,11 @@ export class ApiError extends Error {
     this.status = status
     this.code = code
     this.errors = errors
+  }
+
+  /** What to tell the user where there is no form field to show it at: the backend's sentences as they are. */
+  get explanation(): string {
+    return this.errors.length > 0 ? this.errors.map((e) => e.message).join(' ') : this.message
   }
 }
 

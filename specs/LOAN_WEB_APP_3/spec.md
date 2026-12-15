@@ -218,7 +218,7 @@ The plan used in the examples is `PAY_IN_4` (id 1): `{ "id": 1, "code": "PAY_IN_
 - [x] An operator can create a plan; the spec's value rules and the backend's field errors are shown per field
 - [x] A duplicate code is reported on the code field
 - [x] An operator can retire a plan after confirming; already retired and missing plans are reported
-- [x] While creating a plan, the operator sees how it compares with the active plans
+- ~~While creating a plan, the operator sees how it compares with the active plans~~ (removed, see Changes)
 - [x] Loading, empty and error states are handled
 
 ## Our notes
@@ -233,6 +233,28 @@ The plan used in the examples is `PAY_IN_4` (id 1): `{ "id": 1, "code": "PAY_IN_
 Editing or deleting plans, quotes, payment schedules, usage or revenue figures, login.
 
 ## Changes
+
+- 2026-12-15: the form and the amount filter no longer check anything, not even that a field is filled in. They convert
+  what was typed (dollars to cents, percent to basis points) where possible, send the rest as typed, and show the
+  backend's sentences. The mock backend refuses missing and unreadable input like the real one.
+
+- 2026-12-15: the backend now writes the error sentences (backend ticket LOAN_APP-5). Every entry of `errors` has a
+  `message` for the user, and may have `params` (limits in API units, not used by the app). `detail` is a sentence
+  too. The app shows the sentences as they are, next to the field they are about, or for the whole form or list when
+  they are about a header, the body or the request. It no longer adds field names or the summary sentence ("Please
+  correct 1 field."), and it does not decide anything by the code of a field error. Codes are only checked for whole
+  errors that need a reaction: `PLAN_CODE_ALREADY_EXISTS`, `PLAN_ALREADY_RETIRED` and `PLAN_NOT_FOUND`.
+
+- 2026-12-14: the plan comparison was removed, because it was business logic in the frontend. It is pending in
+  LOAN_WEB_APP_7.
+
+- 2026-12-14: the user set a golden rule: no business rules in the frontend. The acceptance criterion "the spec's value
+  rules ... are shown per field" now means the backend's errors are shown per field. The form only checks that values
+  are present and convertible.
+
+- 2026-12-14: checked against the running backend's API description (`/loan-app/v3/api-docs`). Paths, header, fields and
+  status codes match. A missing or invalid header is reported in `errors`, with a generic `detail`; the app now shows
+  both, and the mock answers the same way.
 
 - 2026-12-14: the caller header is now `Requesting-User-Id` instead of `Requesting-Operator-Id`. The backend spec above
   is left as received. The app only sends it locally, standing in for the gateway. Assumed unchanged: it is a number,

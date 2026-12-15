@@ -17,12 +17,10 @@ interface Notice {
 
 export function PaymentPlansPage() {
   const [includeRetired, setIncludeRetired] = useState(false)
-  const [amount, setAmount] = useState<number>()
+  const [amount, setAmount] = useState<number | string>()
   const [revision, setRevision] = useState(0)
   const [notice, setNotice] = useState<Notice>()
   const listed = usePlans(includeRetired, amount, revision)
-  // The comparison needs every active plan, whatever the list is filtered by.
-  const active = usePlans(false, undefined, revision)
 
   const reload = () => setRevision((current) => current + 1)
 
@@ -33,8 +31,8 @@ export function PaymentPlansPage() {
       setNotice({ text: `${plan.code} was retired.` })
       reload()
     } catch (error) {
-      const { message, code } = error as ApiError
-      setNotice({ text: message, failed: true })
+      const { explanation, code } = error as ApiError
+      setNotice({ text: explanation, failed: true })
       // The list is out of date.
       if (code === 'PLAN_ALREADY_RETIRED' || code === 'PLAN_NOT_FOUND') {
         reload()
@@ -66,7 +64,7 @@ export function PaymentPlansPage() {
         )}
         <PlanList {...listed} filtered={amount !== undefined} onRetire={retire} />
       </Card>
-      <CreatePlanForm activePlans={active} onCreated={created} />
+      <CreatePlanForm onCreated={created} />
     </>
   )
 }

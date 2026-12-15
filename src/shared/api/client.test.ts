@@ -1,7 +1,9 @@
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
+import { fieldProblems, problems, validationFailed } from '../../mocks/fixtures/problems'
+import { problemResponse } from '../../mocks/handlers/paymentPlans'
 import { server } from '../../mocks/server'
-import { apiRequest } from './client'
+import { apiRequest, type ApiError } from './client'
 
 const url = 'https://api.example.test/loan-app/thing'
 
@@ -40,13 +42,11 @@ describe('apiRequest', () => {
     await expect(requests[0].json()).resolves.toEqual({ a: 1 })
   })
 
-  it('reads Problem Details errors', async () => {
-    const errors = [{ field: 'name', code: 'INVALID', message: 'Must not be blank.' }]
+  it('reads the backend sentences from a Problem Details error', async () => {
     server.use(
       http.get(url, () =>
-        HttpResponse.json(
-          { code: 'VALIDATION_FAILED', detail: 'The request has 1 invalid field.', errors },
-          { status: 400 },
+        problemResponse(
+          validationFailed(fieldProblems.aprOutOfRange, fieldProblems.maxAmountNotGreater),
         ),
       ),
     )
@@ -54,8 +54,28 @@ describe('apiRequest', () => {
     await expect(apiRequest('/thing')).rejects.toMatchObject({
       status: 400,
       code: 'VALIDATION_FAILED',
-      message: 'The request has 1 invalid field.',
-      errors,
+      message: 'Please correct 2 fields.',
+      errors: [fieldProblems.aprOutOfRange, fieldProblems.maxAmountNotGreater],
+      explanation:
+        'The interest rate must be between 0% and 36%. The maximum purchase must be greater than the minimum purchase.',
+    })
+  })
+
+  it('keeps the limits the backend sends, without using them', async () => {
+    server.use(http.get(url, () => problemResponse(validationFailed(fieldProblems.aprOutOfRange))))
+
+    const error = await apiRequest('/thing').catch((caught: unknown) => caught as ApiError)
+
+    expect((error as ApiError).errors[0].params).toEqual({ min: 0, max: 3600 })
+  })
+
+  it('explains a whole error with its detail', async () => {
+    server.use(http.get(url, () => problemResponse(problems.forbidden)))
+
+    await expect(apiRequest('/thing')).rejects.toMatchObject({
+      status: 403,
+      code: 'FORBIDDEN',
+      explanation: 'You do not have permission to do this.',
     })
   })
 

@@ -1,31 +1,24 @@
 import { useState, type SubmitEvent } from 'react'
-import { Message } from '../../../shared/components/Message/Message'
 import { parseHundredths } from '../model/format'
 import styles from './AmountFilter.module.css'
 
 interface Props {
-  /** Receives cents, or undefined to remove the filter. */
-  readonly onChange: (amount: number | undefined) => void
+  /** Receives cents, or the text as typed if it cannot be converted, or undefined to remove the filter. */
+  readonly onChange: (amount: number | string | undefined) => void
 }
 
 export function AmountFilter({ onChange }: Props) {
   const [text, setText] = useState('')
-  const [error, setError] = useState('')
 
   function apply(event: SubmitEvent) {
     event.preventDefault()
-    const amount = text.trim() === '' ? undefined : parseHundredths(text)
-    if (text.trim() !== '' && !amount) {
-      setError('Enter an amount greater than 0, such as 150 or 150.50.')
-      return
-    }
-    setError('')
-    onChange(amount)
+    const typed = text.trim()
+    // The backend judges the amount, including text that is not a number.
+    onChange(typed === '' ? undefined : (parseHundredths(typed) ?? typed))
   }
 
   function clear() {
     setText('')
-    setError('')
     onChange(undefined)
   }
 
@@ -36,19 +29,12 @@ export function AmountFilter({ onChange }: Props) {
         id="filter-amount"
         inputMode="decimal"
         value={text}
-        aria-invalid={error !== ''}
-        aria-describedby={error ? 'filter-amount-error' : undefined}
         onChange={(event) => setText(event.target.value)}
       />
       <button type="submit">Apply</button>
       <button type="button" onClick={clear}>
         Clear
       </button>
-      {error && (
-        <Message tone="error" id="filter-amount-error" role="alert">
-          {error}
-        </Message>
-      )}
     </form>
   )
 }
