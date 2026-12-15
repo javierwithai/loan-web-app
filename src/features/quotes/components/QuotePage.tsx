@@ -75,7 +75,11 @@ export function QuotePage() {
       )}
       {shownQuote && (
         <PanelSlot key={`quote-${quote.answers}`} last outdated={outdated || quote.loading}>
-          <QuotePanel quote={shownQuote} />
+          <QuotePanel
+            quote={shownQuote}
+            // The quote names its plan by code. People know it by the name the options showed.
+            planName={options.plans?.find((plan) => plan.code === shownQuote.plan)?.name ?? shownQuote.plan}
+          />
         </PanelSlot>
       )}
     </>

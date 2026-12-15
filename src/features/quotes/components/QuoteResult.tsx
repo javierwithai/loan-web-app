@@ -6,9 +6,11 @@ import styles from './QuoteResult.module.css'
 
 interface Props {
   readonly quote: Quote
+  /** What the plan is called for people. The quote only has its code. */
+  readonly planName: string
 }
 
-export function QuoteResult({ quote }: Props) {
+export function QuoteResult({ quote, planName }: Props) {
   return (
     <>
       <dl className={styles.summary}>
@@ -18,7 +20,7 @@ export function QuoteResult({ quote }: Props) {
         </div>
         <div>
           <dt>Plan</dt>
-          <dd>{quote.plan}</dd>
+          <dd>{planName}</dd>
         </div>
         <div>
           <dt>Frequency</dt>
