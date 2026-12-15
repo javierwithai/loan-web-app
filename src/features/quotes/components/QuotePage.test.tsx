@@ -277,6 +277,8 @@ describe('selecting an option', () => {
     expect(search).toBe('?amount=30000&plan=MONTHS_3&startDate=2026-03-20')
     expect(within(result).getByText('Total to pay').nextSibling).toHaveTextContent('$300.00')
     expect(within(result).getByText('Total interest').nextSibling).toHaveTextContent('$0.00')
+    expect(within(result).getByText('Plan').nextSibling).toHaveTextContent('3 months')
+    expect(within(result).queryByText('MONTHS_3')).not.toBeInTheDocument()
     expect(within(result).getByText('Monthly')).toBeInTheDocument()
     expect(within(result).getByText('March 20, 2026')).toBeInTheDocument()
     expect(within(result).getByRole('status')).toHaveTextContent(
@@ -285,6 +287,18 @@ describe('selecting an option', () => {
     const rows = within(result).getAllByRole('row').slice(1)
     expect(rows).toHaveLength(3)
     expect(rows[0]).toHaveTextContent('1April 30, 2026$100.00$0.00$100.00')
+  })
+
+  it('shows the code of the plan when the options do not have its name', async () => {
+    const user = setup()
+    server.use(http.get(quotesUrl, () => HttpResponse.json({ ...quoteWithInterest, plan: 'OTHER_PLAN' })))
+    await seeOptions(user, '200')
+    await screen.findAllByRole('article')
+
+    await select(user, 'Pay in 4')
+
+    const result = await screen.findByRole('region', { name: 'Your quote' })
+    expect(within(result).getByText('Plan').nextSibling).toHaveTextContent('OTHER_PLAN')
   })
 
   it('leaves out the start date when none was given', async () => {

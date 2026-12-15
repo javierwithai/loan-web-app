@@ -55,6 +55,8 @@ test('selecting an option shows the quote of the spec example, in view', async (
   await expect(result.getByRole('row', { name: /April 30, 2026/ })).toContainText('$100.00')
   await expect(result.getByRole('status')).toContainText('fewer than 15 days are left in March')
   await expect(result).toContainText('$300.00')
+  // The plan is shown by its name, not its code.
+  await expect(result.getByText('Plan', { exact: true }).locator('xpath=following-sibling::dd')).toHaveText('3 months')
   await expect(result).toBeInViewport()
   // The page moves, smoothly, until the panel is at the top.
   await expect.poll(async () => (await result.boundingBox())!.y).toBeLessThan(40)
