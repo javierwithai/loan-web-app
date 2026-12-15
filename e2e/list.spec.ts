@@ -1,13 +1,14 @@
 import {
   examplePlans,
   expect,
+  fieldProblems,
+  fulfillProblem,
   listedCodes,
-  missingHeader,
-  missingHeaderText,
   openPanel,
   PLANS_URL,
-  problem,
+  problems,
   test,
+  validationFailed,
 } from './fixtures'
 import { resetPlans } from '../src/mocks/handlers/paymentPlans'
 
@@ -57,9 +58,9 @@ test('shows that plans are loading', async ({ page }) => {
 })
 
 for (const [name, answer, message] of [
-  ['a forbidden operator', problem(403, 'FORBIDDEN', 'Not allowed.'), 'Not allowed.'],
-  ['a missing header', missingHeader, missingHeaderText],
-  ['a server error', problem(500, 'UNKNOWN', 'Something broke.'), 'Something broke.'],
+  ['a forbidden operator', fulfillProblem(problems.forbidden), problems.forbidden.detail],
+  ['an unknown user', fulfillProblem(problems.unknownUser), fieldProblems.unknownUser.message],
+  ['a server error', fulfillProblem(problems.internalError), problems.internalError.detail],
   [
     'a gateway page instead of an API answer',
     { status: 401, contentType: 'text/html', body: '<html></html>' },
@@ -105,14 +106,16 @@ test('filters by purchase amount, limits included, and clears', async ({ page })
   await expect(listedCodes(page)).toHaveText(ALL)
 })
 
-test('rejects an invalid filter amount and keeps the list', async ({ page }) => {
+test('shows the backend sentence for text that is not an amount', async ({ page }) => {
   await openPanel(page)
 
   for (const amount of ['abc', '1.234']) {
+    const sent = page.waitForRequest((request) => request.url().includes('amount='))
     await page.getByLabel(filter).fill(amount)
     await page.getByRole('button', { name: 'Apply' }).click()
-    await expect(page.getByRole('alert')).toContainText('Enter a number')
-    await expect(listedCodes(page)).toHaveText(ALL)
+
+    expect(new URL((await sent).url()).searchParams.get('amount')).toBe(amount)
+    await expect(page.getByRole('alert')).toHaveText(fieldProblems.amountNotANumber.message)
   }
 })
 
@@ -135,12 +138,12 @@ test('shows retired plans on request, also together with the filter', async ({ p
 test('refuses retired plans to someone who is not an operator', async ({ page }) => {
   await openPanel(page)
   await page.route(`${PLANS_URL}?status=ALL`, (route) =>
-    route.fulfill(problem(403, 'FORBIDDEN', 'Not allowed.')),
+    route.fulfill(fulfillProblem(problems.forbidden)),
   )
 
   await page.getByLabel('Show retired plans').check()
 
-  await expect(page.getByRole('alert')).toHaveText('Not allowed.')
+  await expect(page.getByRole('alert')).toHaveText(problems.forbidden.detail)
 })
 
 test('never needs sideways scrolling, and stacks into cards on narrow screens', async ({
@@ -186,18 +189,14 @@ test('removes a mock worker left in the browser when mocks are off', async ({ pa
   await expect.poll(registrations).toBe(0)
 })
 
-test('lets the backend judge a filter amount', async ({ page }) => {
+test('shows the backend sentence for a filter amount it rejects', async ({ page }) => {
   await openPanel(page)
   await page.route(`${PLANS_URL}?amount=0`, (route) =>
-    route.fulfill(
-      problem(400, 'VALIDATION_FAILED', 'The request has 1 invalid field.', [
-        { field: 'amount', code: 'INVALID', message: 'Must be greater than 0.' },
-      ]),
-    ),
+    route.fulfill(fulfillProblem(validationFailed(fieldProblems.amountNotGreater))),
   )
 
   await page.getByLabel(filter).fill('0')
   await page.getByRole('button', { name: 'Apply' }).click()
 
-  await expect(page.getByRole('alert')).toContainText('amount: Must be greater than 0.')
+  await expect(page.getByRole('alert')).toHaveText(fieldProblems.amountNotGreater.message)
 })

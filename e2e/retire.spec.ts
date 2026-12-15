@@ -1,5 +1,14 @@
 import { resetPlans } from '../src/mocks/handlers/paymentPlans'
-import { examplePlans, expect, listedCodes, missingHeader, missingHeaderText, openPanel, problem, test } from './fixtures'
+import {
+  examplePlans,
+  expect,
+  fieldProblems,
+  fulfillProblem,
+  listedCodes,
+  openPanel,
+  problems,
+  test,
+} from './fixtures'
 import type { Page } from '@playwright/test'
 
 const PLAN_URL = '**/loan-app/v1/payment-plans/1'
@@ -41,7 +50,7 @@ test('reports a plan someone else already retired, and reloads', async ({ page }
 
   await confirm(page)
 
-  await expect(page.getByRole('alert')).toHaveText('Payment plan 1 is already retired.')
+  await expect(page.getByRole('alert')).toHaveText(problems.alreadyRetired.detail)
   await expect(listedCodes(page)).toHaveCount(3)
 })
 
@@ -51,14 +60,14 @@ test('reports a plan that no longer exists, and reloads', async ({ page }) => {
 
   await confirm(page)
 
-  await expect(page.getByRole('alert')).toHaveText('Payment plan 1 does not exist.')
+  await expect(page.getByRole('alert')).toHaveText(problems.planNotFound.detail)
   await expect(listedCodes(page)).toHaveCount(3)
 })
 
 for (const [name, answer, message] of [
-  ['a forbidden operator', problem(403, 'FORBIDDEN', 'Not allowed.'), 'Not allowed.'],
-  ['a missing header', missingHeader, missingHeaderText],
-  ['a server error', problem(500, 'UNKNOWN', 'Something broke.'), 'Something broke.'],
+  ['a forbidden operator', fulfillProblem(problems.forbidden), problems.forbidden.detail],
+  ['an unknown user', fulfillProblem(problems.unknownUser), fieldProblems.unknownUser.message],
+  ['a server error', fulfillProblem(problems.internalError), problems.internalError.detail],
 ] as const) {
   test(`keeps the plan and explains ${name}`, async ({ page }) => {
     await askToRetire(page)

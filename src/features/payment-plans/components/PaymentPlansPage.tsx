@@ -17,7 +17,7 @@ interface Notice {
 
 export function PaymentPlansPage() {
   const [includeRetired, setIncludeRetired] = useState(false)
-  const [amount, setAmount] = useState<number>()
+  const [amount, setAmount] = useState<number | string>()
   const [revision, setRevision] = useState(0)
   const [notice, setNotice] = useState<Notice>()
   const listed = usePlans(includeRetired, amount, revision)

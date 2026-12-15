@@ -14,7 +14,7 @@ function retire(id: number, headers: Record<string, string> = operator) {
 }
 
 function create(code: string, headers: Record<string, string> = operator) {
-  return fetch(url, { method: 'POST', headers, body: JSON.stringify({ code }) })
+  return fetch(url, { method: 'POST', headers, body: JSON.stringify({ code, name: 'A plan', installments: 2, frequency: 'MONTHLY', aprBasisPoints: 0, minAmount: 100, maxAmount: 200 }) })
 }
 
 // Checks the mock against the backend spec's examples.
@@ -46,6 +46,35 @@ describe('payment plan mock', () => {
     await expect(fetch(`${url}?status=ALL`, { headers })).resolves.toHaveProperty('status', status)
     await expect(create('NEW', headers)).resolves.toHaveProperty('status', status)
     await expect(retire(1, headers)).resolves.toHaveProperty('status', status)
+  })
+
+  it('refuses a plan with missing fields, saying what to enter', async () => {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: operator,
+      body: JSON.stringify({ code: 'NEW', name: '  ', installments: 'four', frequency: 'MONTHLY' }),
+    })
+
+    expect(response.status).toBe(400)
+    const { errors } = (await response.json()) as { errors: { field: string; message: string }[] }
+    expect(errors.map((error) => error.message)).toEqual([
+      'Enter the plan name.',
+      'Choose a valid number of installments.',
+      'Enter the interest rate.',
+      'Enter the minimum purchase.',
+      'Enter the maximum purchase.',
+    ])
+  })
+
+  it('refuses an amount that is not a number', async () => {
+    for (const amount of ['abc', '1.5']) {
+      const response = await fetch(`${url}?amount=${amount}`)
+
+      expect(response.status).toBe(400)
+      await expect(response.json()).resolves.toMatchObject({
+        errors: [{ field: 'amount', message: 'The purchase amount must be a number.' }],
+      })
+    }
   })
 
   it('creates a plan once per code', async () => {

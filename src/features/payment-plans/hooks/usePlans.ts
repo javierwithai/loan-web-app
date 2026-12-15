@@ -18,7 +18,7 @@ interface Result {
 /** Loads plans. Change `revision` to load them again. */
 export function usePlans(
   includeRetired: boolean,
-  amount: number | undefined,
+  amount: number | string | undefined,
   revision: number,
 ): PlansState {
   const key = `${includeRetired}|${amount}|${revision}`

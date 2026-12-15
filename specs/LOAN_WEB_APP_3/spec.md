@@ -234,6 +234,17 @@ Editing or deleting plans, quotes, payment schedules, usage or revenue figures, 
 
 ## Changes
 
+- 2026-12-15: the form and the amount filter no longer check anything, not even that a field is filled in. They convert
+  what was typed (dollars to cents, percent to basis points) where possible, send the rest as typed, and show the
+  backend's sentences. The mock backend refuses missing and unreadable input like the real one.
+
+- 2026-12-15: the backend now writes the error sentences (backend ticket LOAN_APP-5). Every entry of `errors` has a
+  `message` for the user, and may have `params` (limits in API units, not used by the app). `detail` is a sentence
+  too. The app shows the sentences as they are, next to the field they are about, or for the whole form or list when
+  they are about a header, the body or the request. It no longer adds field names or the summary sentence ("Please
+  correct 1 field."), and it does not decide anything by the code of a field error. Codes are only checked for whole
+  errors that need a reaction: `PLAN_CODE_ALREADY_EXISTS`, `PLAN_ALREADY_RETIRED` and `PLAN_NOT_FOUND`.
+
 - 2026-12-14: the plan comparison was removed, because it was business logic in the frontend. It is pending in
   LOAN_WEB_APP_7.
 

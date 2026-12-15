@@ -1,72 +1,62 @@
 import { describe, expect, it } from 'vitest'
-import { EMPTY_FORM, readDraft, type FormValues } from './draft'
+import { EMPTY_FORM, toRequest, type FormValues } from './draft'
 
-const valid: FormValues = {
+const typed: FormValues = {
   code: 'PAY_IN_4',
   name: 'Pay in 4',
   installments: '4',
-  frequency: 'BIWEEKLY',
-  aprBasisPoints: '0',
+  frequency: 'MONTHLY',
+  aprBasisPoints: '12.5',
   minAmount: '50',
-  maxAmount: '1000',
+  maxAmount: '1,000.50',
 }
 
-describe('readDraft', () => {
-  it('converts a valid form to the API values', () => {
-    expect(readDraft(valid)).toEqual({
-      errors: {},
-      plan: {
-        code: 'PAY_IN_4',
-        name: 'Pay in 4',
-        installments: 4,
-        frequency: 'BIWEEKLY',
-        aprBasisPoints: 0,
-        minAmount: 5000,
-        maxAmount: 100000,
-      },
+describe('toRequest', () => {
+  it('converts what was typed to the units of the API', () => {
+    expect(toRequest({ ...typed, maxAmount: '1000.50' })).toEqual({
+      code: 'PAY_IN_4',
+      name: 'Pay in 4',
+      frequency: 'MONTHLY',
+      installments: 4,
+      aprBasisPoints: 1250,
+      minAmount: 5000,
+      maxAmount: 100050,
     })
   })
 
-  it('reports every problem at once', () => {
-    expect(Object.keys(readDraft(EMPTY_FORM).errors)).toEqual([
-      'code',
-      'name',
-      'installments',
-      'aprBasisPoints',
-      'minAmount',
-      'maxAmount',
-    ])
+  it('leaves out the numbers nobody typed and sends the text as it is', () => {
+    expect(toRequest(EMPTY_FORM)).toEqual({
+      code: '',
+      name: '',
+      frequency: 'BIWEEKLY',
+      installments: undefined,
+      aprBasisPoints: undefined,
+      minAmount: undefined,
+      maxAmount: undefined,
+    })
+    expect(toRequest({ ...EMPTY_FORM, name: '   ' }).name).toBe('   ')
   })
 
-  it.each<[keyof FormValues, string, string]>([
-    ['code', '', 'Required.'],
-    ['name', '   ', 'Required.'],
-    ['installments', '', 'Required.'],
-    ['installments', '1.5', 'Enter a whole number.'],
-    ['aprBasisPoints', 'abc', 'Enter a number with up to 2 decimals.'],
-    ['minAmount', '1,000', 'Enter a number with up to 2 decimals.'],
-    ['maxAmount', '1.234', 'Enter a number with up to 2 decimals.'],
-  ])('cannot read %s = %j', (field, value, message) => {
-    const { errors, plan } = readDraft({ ...valid, [field]: value })
-
-    expect(errors).toEqual({ [field]: message })
-    expect(plan).not.toHaveProperty(field)
+  it.each<[keyof FormValues, string]>([
+    ['installments', 'four'],
+    ['installments', '1.5'],
+    ['aprBasisPoints', 'abc'],
+    ['minAmount', '1,000'],
+    ['maxAmount', '1.234'],
+  ])('sends %s = %j as typed, because it cannot be converted', (field, text) => {
+    expect(toRequest({ ...typed, [field]: text })).toHaveProperty(field, text)
   })
 
-  // Business rules belong to the backend: whatever can be converted is sent.
+  // Business rules are not the frontend's to judge: whatever converts is sent.
   it.each<[keyof FormValues, string]>([
     ['code', 'pay in 4'],
-    ['name', 'a'.repeat(101)],
     ['installments', '0'],
     ['installments', '61'],
     ['aprBasisPoints', '99'],
     ['aprBasisPoints', '-1'],
     ['minAmount', '0'],
     ['maxAmount', '10'],
-  ])('leaves %s = %j for the backend to judge', (field, value) => {
-    const { errors, plan } = readDraft({ ...valid, [field]: value })
-
-    expect(errors).toEqual({})
-    expect(plan).toHaveProperty(field)
+  ])('sends %s = %j without judging it', (field, text) => {
+    expect(toRequest({ ...typed, [field]: text })[field as keyof ReturnType<typeof toRequest>]).toBeDefined()
   })
 })
