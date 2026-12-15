@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { formatApr, formatCents, parseHundredths, parseWhole } from './format'
+import { formatApr, formatCents, formatDate, parseHundredths, parseWhole } from './format'
 
 describe('format', () => {
   it('formats cents and basis points', () => {
     expect(formatCents(100000)).toBe('$1,000.00')
     expect(formatApr(1500)).toBe('15.00%')
+  })
+
+  it('shows a date the same way in every time zone', () => {
+    expect(formatDate('2026-04-30')).toBe('April 30, 2026')
+    expect(formatDate('2026-01-01')).toBe('January 1, 2026')
   })
 
   it.each([

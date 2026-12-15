@@ -9,4 +9,10 @@ describe('Card', () => {
     expect(screen.getByRole('region', { name: 'Plans' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Plans')
   })
+
+  it('can make its title stand out', () => {
+    render(<Card title="Result" prominent>content</Card>)
+
+    expect(screen.getByRole('region', { name: 'Result' })).toBeInTheDocument()
+  })
 })

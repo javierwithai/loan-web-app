@@ -14,6 +14,8 @@ export interface Problem {
   title: string
   code: string
   detail: string
+  /** Only `AMOUNT_NOT_ALLOWED_FOR_PLAN` has it. The app shows `detail` and does not use it. */
+  params?: Record<string, unknown>
   errors?: FieldProblem[]
 }
 
@@ -137,6 +139,14 @@ export const fieldProblems = {
     params: { limit: 0 },
     message: 'The purchase amount must be greater than $0.00.',
   },
+  planRequired: { field: 'plan', code: 'REQUIRED', message: 'Choose a payment plan.' },
+  amountRequired: { field: 'amount', code: 'REQUIRED', message: 'Enter the purchase amount.' },
+  startDateInvalid: { field: 'startDate', code: 'INVALID', message: 'Enter the start date as a valid date.' },
+  startDateInThePast: {
+    field: 'startDate',
+    code: 'NOT_IN_THE_PAST',
+    message: 'The start date cannot be in the past.',
+  },
 } satisfies Record<string, FieldProblem>
 
 export const problems = {
@@ -158,6 +168,25 @@ export const problems = {
     title: 'Conflict',
     code: 'PLAN_ALREADY_RETIRED',
     detail: 'This plan is already retired.',
+  },
+  planRetired: {
+    status: 422,
+    title: 'Unprocessable Content',
+    code: 'PLAN_RETIRED',
+    detail: 'This plan is not offered any more.',
+  },
+  amountNotAllowedForPlan: {
+    status: 422,
+    title: 'Unprocessable Content',
+    code: 'AMOUNT_NOT_ALLOWED_FOR_PLAN',
+    detail: 'This plan accepts purchases from $50.00 to $1,000.00.',
+    params: { minAmount: 5000, maxAmount: 100000 },
+  },
+  amountTooSmallForPlan: {
+    status: 422,
+    title: 'Unprocessable Content',
+    code: 'AMOUNT_TOO_SMALL_FOR_PLAN',
+    detail: 'The purchase is too small to split with this plan.',
   },
   internalError: {
     status: 500,

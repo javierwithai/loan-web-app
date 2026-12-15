@@ -1,0 +1,25 @@
+.table thead th {
+  background: var(--color-primary);
+  color: var(--color-text-on-primary);
+  font-weight: var(--font-weight-strong);
+  border-bottom: 0;
+}
+
+.table thead th:first-child {
+  border-top-left-radius: var(--radius-control);
+}
+
+.table thead th:last-child {
+  border-top-right-radius: var(--radius-control);
+}
+
+.table tbody th {
+  font-weight: var(--font-weight-strong);
+}
+
+/* On narrow screens each row is already a card with its own border (base.css). */
+@media not (max-width: 60rem) {
+  .table tbody tr:nth-child(even) {
+    background: var(--color-surface-hover);
+  }
+}

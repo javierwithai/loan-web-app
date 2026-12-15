@@ -3,6 +3,7 @@ import { getResponse } from 'msw'
 import { examplePlans } from '../src/mocks/fixtures/paymentPlans'
 import { fieldProblems, problems, validationFailed, type Problem } from '../src/mocks/fixtures/problems'
 import { createPaymentPlanHandlers, resetPlans } from '../src/mocks/handlers/paymentPlans'
+import { createQuoteHandlers } from '../src/mocks/handlers/quotes'
 
 export { examplePlans, expect, fieldProblems, problems, validationFailed }
 
@@ -19,7 +20,10 @@ export function fulfillProblem(problem: Problem) {
 
 // Serves the API with the same mock handlers the unit tests use.
 async function serveMockApi(page: Page, baseURL: string) {
-  const handlers = createPaymentPlanHandlers(`${baseURL}/loan-app`)
+  const handlers = [
+    ...createPaymentPlanHandlers(`${baseURL}/loan-app`),
+    ...createQuoteHandlers(`${baseURL}/loan-app`),
+  ]
   await page.route('**/loan-app/v1/**', async (route) => {
     const request = route.request()
     const headers = Object.entries(await request.allHeaders()).filter(([n]) => !n.startsWith(':'))
@@ -80,3 +84,11 @@ export async function fillPlan(page: Page, values: Partial<Record<string, string
 }
 
 export const createButton = (page: Page) => page.getByRole('button', { name: 'Create plan' })
+
+export const QUOTES_URL = '**/loan-app/v1/quotes*'
+
+export async function openQuote(page: Page) {
+  await page.goto('/')
+  await page.getByRole('tab', { name: 'Quote' }).click()
+  await expect(page.getByRole('heading', { name: 'Get a quote' })).toBeVisible()
+}
