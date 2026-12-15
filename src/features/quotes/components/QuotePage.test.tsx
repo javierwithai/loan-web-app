@@ -128,8 +128,9 @@ describe('options', () => {
 
     await seeOptions(user, '1')
 
-    expect(await screen.findByText('No plan accepts this amount.')).toBeInTheDocument()
-    expect(screen.queryByRole('region', { name: 'Payment options' })).not.toBeInTheDocument()
+    const options = await screen.findByRole('region', { name: 'Payment options' })
+    expect(within(options).getByRole('status')).toHaveTextContent('No plan accepts this amount.')
+    expect(screen.queryByRole('article')).not.toBeInTheDocument()
   })
 
   it('says "installment" for a plan of one', async () => {
