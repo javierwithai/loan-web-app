@@ -69,3 +69,8 @@ running. Not yet checked against the running backend.
 ## No checks in the form (2026-12-15)
 
 verify:close: 137 unit tests, 100% coverage, Sonar and security clean, 281 end-to-end runs (6 skipped by design). Pass.
+
+## Manual QA by the user (2026-12-15)
+
+The user did the manual QA and told us to close the ticket. Which checks it covered and what it found were not
+given to us, so they are not recorded here, and the "Not run" rows above are unchanged.

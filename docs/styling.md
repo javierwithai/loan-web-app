@@ -2,6 +2,8 @@
 
 One shared theme for the whole app. Uses CSS Modules and CSS variables, with no styling library.
 
+**The look approved in LOAN_WEB_APP_4 is the theme of the whole app.** Every new screen and feature uses it. A change to the look is a change to the theme, made in its own ticket with the user's approval, never a local exception in a feature.
+
 ## Rules
 
 1. **No inline styles.** No `style` attribute and no styles built in JavaScript.
