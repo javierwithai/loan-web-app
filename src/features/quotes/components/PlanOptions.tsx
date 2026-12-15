@@ -20,7 +20,13 @@ export function PlanOptions({ loading, plans, quoting, onSelect }: Props) {
     return <p role="status">Loading options…</p>
   }
   if (plans.length === 0) {
-    return <p role="status">No plan accepts this amount.</p>
+    return (
+      <Card title="Payment options">
+        <Message tone="info" role="status">
+          No plan accepts this amount.
+        </Message>
+      </Card>
+    )
   }
 
   return (
