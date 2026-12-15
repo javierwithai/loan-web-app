@@ -25,7 +25,12 @@ Run the app and verify, using mocks or the QA environment:
 
 ## End-to-end tests
 
-Playwright tests in `e2e/` run **when closing a ticket**: `npm run verify:close` (`verify`, then `test:e2e`).
+Playwright tests in `e2e/` run in two steps:
+
+1. **While the ticket is being worked on, in Chrome only:** `npm run test:e2e:chrome`. When the work is ready, run it, record the result and **ask the user to do the QA**. Do not run the other setups yet.
+2. **When the user says everything is ready, in every setup:** `npm run verify:close` (`verify`, then `test:e2e`). Only the user starts this step.
+
+A ticket is never `Done`, and never merged into `main`, until `verify:close` has passed in every setup. Chrome alone is not enough.
 
 - Every user journey of a feature, with every error case. A ticket that adds or changes a journey updates these tests.
 - Against mocks only: each test serves the API from `src/mocks/handlers/` and forces errors with `page.route`. Nothing reaches a real backend.
@@ -52,7 +57,7 @@ Record steps to reproduce, expected result, actual result, environment and sever
 - [ ] 100% line and branch coverage
 - [ ] Sonar detects nothing
 - [ ] Security checks have no findings
-- [ ] End-to-end tests pass in every setup
+- [ ] End-to-end tests pass in every setup (after the user's go-ahead)
 - [ ] Automated gate passes
 - [ ] QA results recorded
 - [ ] `README.md` updated if something new was added

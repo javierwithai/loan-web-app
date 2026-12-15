@@ -56,7 +56,8 @@ More in [docs/environments.md](docs/environments.md).
 | --- | --- | --- |
 | `npm run test` | Unit tests | While working |
 | `npm run verify` | Lint, tests with 100% coverage, build, security checks, Sonar | Before a task is finished |
-| `npm run verify:close` | `verify` plus end-to-end tests | When closing a ticket |
+| `npm run test:e2e:chrome` | End-to-end tests in Chrome only | While working, before the QA |
+| `npm run verify:close` | `verify` plus end-to-end tests in every setup | When the user says everything is ready |
 
 `verify` needs some setup:
 
