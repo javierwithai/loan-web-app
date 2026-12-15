@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { listPlans } from '../api/paymentPlans'
+import type { ApiError } from '../../../shared/api/client'
 import type { PaymentPlan } from '../api/types'
 
 export interface PlansState {
@@ -33,7 +34,7 @@ export function usePlans(
     }
     listPlans({ includeRetired, amount }, controller.signal).then(
       (plans) => store({ key, plans }),
-      (error: Error) => store({ key, error: error.message }),
+      (error: ApiError) => store({ key, error: error.explanation }),
     )
     return () => controller.abort()
   }, [includeRetired, amount, key])

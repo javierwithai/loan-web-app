@@ -27,6 +27,8 @@ Sign-in is a cookie holding a token. A gateway in QA, staging and production rea
 
 In development the dev server proxies `/loan-app` to `http://localhost:8080`. To use the real local backend instead of mocks, put `VITE_ENABLE_MOCKS=false` in `.env.development.local`. For another address, set `BACKEND_PROXY_TARGET` in the shell that runs the dev server.
 
+With mocks off, the app removes a mock service worker that an earlier mocked session left in the browser.
+
 ## Rules
 
 - Read variables in one typed module, `src/config/env.ts`, which fails fast if a required one is missing. Do not use `import.meta.env` elsewhere.

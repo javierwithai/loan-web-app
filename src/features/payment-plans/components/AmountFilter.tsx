@@ -15,8 +15,8 @@ export function AmountFilter({ onChange }: Props) {
   function apply(event: SubmitEvent) {
     event.preventDefault()
     const amount = text.trim() === '' ? undefined : parseHundredths(text)
-    if (text.trim() !== '' && !amount) {
-      setError('Enter an amount greater than 0, such as 150 or 150.50.')
+    if (text.trim() !== '' && amount === undefined) {
+      setError('Enter a number with up to 2 decimals, such as 150 or 150.50.')
       return
     }
     setError('')

@@ -10,9 +10,9 @@ export function resetPlans(seed: PaymentPlan[] = examplePlans): void {
 
 resetPlans()
 
-function problem(status: number, code: string, detail: string) {
+function problem(status: number, code: string, detail: string, errors?: object[]) {
   return HttpResponse.json(
-    { status, code, detail },
+    { status, code, detail, errors },
     { status, headers: { 'Content-Type': 'application/problem+json' } },
   )
 }
@@ -20,7 +20,9 @@ function problem(status: number, code: string, detail: string) {
 function operatorProblem(request: Request) {
   const id = request.headers.get('Requesting-User-Id')
   if (id === null) {
-    return problem(400, 'VALIDATION_FAILED', 'Header is required.')
+    return problem(400, 'VALIDATION_FAILED', 'The request has 1 invalid field.', [
+      { field: 'Requesting-User-Id', code: 'REQUIRED', message: 'Header is required.' },
+    ])
   }
   if (id !== '1') {
     return problem(403, 'FORBIDDEN', 'The requesting user is not allowed to perform this operation.')

@@ -56,6 +56,7 @@ describe('apiRequest', () => {
       code: 'VALIDATION_FAILED',
       message: 'The request has 1 invalid field.',
       errors,
+      explanation: 'The request has 1 invalid field. name: Must not be blank.',
     })
   })
 

@@ -38,33 +38,35 @@ describe('readDraft', () => {
     ])
   })
 
-  it.each<[keyof FormValues, string]>([
-    ['code', 'pay in 4'],
-    ['code', '4_PAY'],
-    ['code', 'A'.repeat(41)],
-    ['name', '   '],
-    ['name', 'a'.repeat(101)],
-    ['installments', '0'],
-    ['installments', '61'],
-    ['installments', '1.5'],
-    ['aprBasisPoints', '36.01'],
-    ['aprBasisPoints', '-1'],
-    ['minAmount', '0'],
-    ['maxAmount', '0'],
-    ['maxAmount', '50'],
-  ])('rejects %s = %j', (field, value) => {
+  it.each<[keyof FormValues, string, string]>([
+    ['code', '', 'Required.'],
+    ['name', '   ', 'Required.'],
+    ['installments', '', 'Required.'],
+    ['installments', '1.5', 'Enter a whole number.'],
+    ['aprBasisPoints', 'abc', 'Enter a number with up to 2 decimals.'],
+    ['minAmount', '1,000', 'Enter a number with up to 2 decimals.'],
+    ['maxAmount', '1.234', 'Enter a number with up to 2 decimals.'],
+  ])('cannot read %s = %j', (field, value, message) => {
     const { errors, plan } = readDraft({ ...valid, [field]: value })
 
-    expect(Object.keys(errors)).toEqual([field])
+    expect(errors).toEqual({ [field]: message })
     expect(plan).not.toHaveProperty(field)
   })
 
+  // Business rules belong to the backend: whatever can be converted is sent.
   it.each<[keyof FormValues, string]>([
-    ['code', 'A'.repeat(40)],
-    ['name', 'a'.repeat(100)],
-    ['installments', '60'],
-    ['aprBasisPoints', '36'],
-  ])('accepts the limit of %s', (field, value) => {
-    expect(readDraft({ ...valid, [field]: value }).errors).toEqual({})
+    ['code', 'pay in 4'],
+    ['name', 'a'.repeat(101)],
+    ['installments', '0'],
+    ['installments', '61'],
+    ['aprBasisPoints', '99'],
+    ['aprBasisPoints', '-1'],
+    ['minAmount', '0'],
+    ['maxAmount', '10'],
+  ])('leaves %s = %j for the backend to judge', (field, value) => {
+    const { errors, plan } = readDraft({ ...valid, [field]: value })
+
+    expect(errors).toEqual({})
+    expect(plan).toHaveProperty(field)
   })
 })

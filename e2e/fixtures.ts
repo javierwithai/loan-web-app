@@ -55,6 +55,14 @@ export const test = base.extend<{ mockApi: void }>({
   ],
 })
 
+/** A missing header, exactly as the real backend answers it. */
+export const missingHeader = problem(400, 'VALIDATION_FAILED', 'The request has 1 invalid field.', [
+  { field: 'Requesting-User-Id', code: 'REQUIRED', message: 'Header is required.' },
+])
+
+export const missingHeaderText =
+  'The request has 1 invalid field. Requesting-User-Id: Header is required.'
+
 /** The codes of the listed plans, in order. */
 export const listedCodes = (page: Page) => page.getByRole('rowheader')
 

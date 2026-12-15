@@ -6,14 +6,11 @@ import { Field } from '../../../shared/components/Field/Field'
 import { Message } from '../../../shared/components/Message/Message'
 import { createPlan } from '../api/paymentPlans'
 import type { NewPaymentPlan, PaymentPlan } from '../api/types'
-import type { PlansState } from '../hooks/usePlans'
 import { EMPTY_FORM, readDraft, type FieldErrors, type PlanField } from '../model/draft'
 import { FREQUENCY_LABELS } from '../model/format'
 import { FormField } from './FormField'
-import { PlanComparison } from './PlanComparison'
 
 interface Props {
-  readonly activePlans: PlansState
   readonly onCreated: (plan: PaymentPlan) => void
 }
 
@@ -42,7 +39,7 @@ function toRejection(error: ApiError): Rejection {
 
 const NO_REJECTION: Rejection = { fields: {} }
 
-export function CreatePlanForm({ activePlans, onCreated }: Props) {
+export function CreatePlanForm({ onCreated }: Props) {
   const [values, setValues] = useState(EMPTY_FORM)
   const [submitted, setSubmitted] = useState(false)
   const [sending, setSending] = useState(false)
@@ -105,7 +102,6 @@ export function CreatePlanForm({ activePlans, onCreated }: Props) {
         <FormField {...field('aprBasisPoints')} label="APR (%)" inputMode="decimal" />
         <FormField {...field('minAmount')} label="Minimum purchase (USD)" inputMode="decimal" />
         <FormField {...field('maxAmount')} label="Maximum purchase (USD)" inputMode="decimal" />
-        <PlanComparison draft={draft.plan} activePlans={activePlans} />
         {rejection.general && (
           <Message tone="error" role="alert">
             {rejection.general}

@@ -48,7 +48,7 @@ A feature imports from `shared/` or another feature's `index.ts`, never from ano
 
 - All HTTP calls go through one client in `shared/`. Components never call `fetch` directly.
 - Every data view handles loading, error, empty and success states.
-- Validate untrusted input. Client-side validation helps the user but does not replace backend validation.
+- The frontend checks only that input is present and convertible. Business validation stays in the backend (see the golden rule in AGENTS.md).
 - Cancel or ignore stale requests.
 
 ## Accessibility

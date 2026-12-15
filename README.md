@@ -7,7 +7,7 @@ An operator panel for payment plans: the options a customer can choose to split 
 An operator can:
 
 - List the payment plans, include retired ones and filter by purchase amount.
-- Create a plan, and compare it with the active ones while typing.
+- Create a plan.
 - Retire a plan. Plans are never edited or deleted.
 
 ## Quick start
@@ -23,7 +23,8 @@ Open the address it prints. By default the data is mocked, so no backend is need
 
 ## What you should know
 
-- **The backend is not connected yet.** The app has only been run against mocks, built from the backend spec in `specs/LOAN_WEB_APP_3/spec.md`.
+- **No business rules live in the frontend.** The backend validates values, and the form shows its errors. See the golden rule in [docs/AGENTS.md](docs/AGENTS.md).
+- **Only reading has been tried against a real backend.** Creating and retiring plans have only run against mocks. The API is described in `specs/LOAN_WEB_APP_3/spec.md` and, with the backend running, at `http://localhost:8080/loan-app/swagger-ui/index.html`.
 - **There is no login screen.** Sign-in is a cookie holding a token, and a gateway turns it into the operator header. Locally the app sends operator 1 itself.
 - **QA, staging and production URLs are placeholders** (`*.invalid`).
 - **Check [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md)** before going live, in particular CSRF protection.
@@ -37,7 +38,7 @@ The dev server forwards `/loan-app` to `http://localhost:8080`. To turn the mock
 VITE_ENABLE_MOCKS=false
 ```
 
-Then restart `npm run dev`. For a local backend on another address, set it on the command line (it is not read from `.env` files):
+Then restart `npm run dev`. The app removes the mock worker that earlier mocked sessions left in the browser. For a local backend on another address, set it on the command line (it is not read from `.env` files):
 
 ```sh
 BACKEND_PROXY_TARGET=http://localhost:9090 npm run dev
