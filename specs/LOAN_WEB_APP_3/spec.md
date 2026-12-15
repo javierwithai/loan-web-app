@@ -1,6 +1,6 @@
 # LOAN_WEB_APP_3: Payment plans operator panel
 
-Status: In QA
+Status: Done
 Created: 2026-12-14
 
 ## Backend spec

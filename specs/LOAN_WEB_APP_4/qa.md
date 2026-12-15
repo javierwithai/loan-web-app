@@ -28,3 +28,7 @@ Data: mocked
 
 Reported by the user: column headers and values did not line up. Fixed by centering them; retested with `verify:close`
 (lint, unit tests, build, security, Sonar and end-to-end tests all pass).
+
+## Manual QA by the user (2026-12-15)
+
+The user reviewed the styling, approved it and told us to close the ticket. The "Not run" rows above are unchanged.
