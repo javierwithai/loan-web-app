@@ -41,6 +41,13 @@ End-to-end tests run in two steps. While working, run them in Chrome only (`npm 
 - Work is delivered from the ticket's branch as a pull request against `main`; the user merges it.
 - Never put a `Claude-Session` line or any session link in a commit message or a pull request description.
 
+## Messages to the developer
+
+- When a message asks the developer to make a choice, the paragraph that explains the context and asks the question starts with ‼️, so that it stands out among the rest of the text.
+- In messages to the developer, every other paragraph starts with a square, so that what is new stands out:
+  - 🟩 new information: something the developer has not seen or decided yet.
+  - ⬜ no new information: a summary, or something the developer already knows.
+
 ## Open questions
 
 Unanswered questions live in [OPEN_QUESTIONS.md](../OPEN_QUESTIONS.md). Check it before planning a ticket, add new ones there, and record answers in it.
