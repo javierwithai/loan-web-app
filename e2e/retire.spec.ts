@@ -90,8 +90,7 @@ test('keeps the plan after a network failure', async ({ page }) => {
   await expect(listedCodes(page)).toHaveCount(4)
 })
 
-test('keeps every column in place while asking for confirmation', async ({ page, viewport }) => {
-  test.skip(viewport!.width <= 960, 'Narrow screens show cards.')
+test('keeps every column in place while asking for confirmation', { tag: '@wide' }, async ({ page }) => {
   await openPanel(page)
   const widths = () =>
     page
