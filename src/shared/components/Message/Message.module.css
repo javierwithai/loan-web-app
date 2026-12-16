@@ -5,3 +5,10 @@
 .success {
   color: var(--color-success);
 }
+
+.info {
+  color: var(--color-primary);
+  background: var(--color-surface-highlight);
+  border-radius: var(--radius-control);
+  padding: var(--space-2) var(--space-3);
+}

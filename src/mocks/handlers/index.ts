@@ -1,6 +1,10 @@
 import type { RequestHandler } from 'msw'
 import { env } from '../../config/env'
 import { createPaymentPlanHandlers } from './paymentPlans'
+import { createQuoteHandlers } from './quotes'
 
 // Add one handler module per feature and spread it here.
-export const handlers: RequestHandler[] = [...createPaymentPlanHandlers(env.apiBaseUrl)]
+export const handlers: RequestHandler[] = [
+  ...createPaymentPlanHandlers(env.apiBaseUrl),
+  ...createQuoteHandlers(env.apiBaseUrl),
+]

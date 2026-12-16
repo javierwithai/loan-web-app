@@ -12,4 +12,10 @@ describe('Message', () => {
 
     expect(screen.getByRole('alert')).toHaveTextContent('It failed.')
   })
+
+  it('shows information', () => {
+    render(<Message tone="info">Heads up.</Message>)
+
+    expect(screen.getByText('Heads up.')).toBeInTheDocument()
+  })
 })

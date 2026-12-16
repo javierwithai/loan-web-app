@@ -9,6 +9,7 @@ An operator can:
 - List the payment plans, include retired ones and filter by purchase amount.
 - Create a plan.
 - Retire a plan. Plans are never edited or deleted.
+- Get a quote: enter a purchase amount and optionally a start date, see the payment plans the backend offers as cards, select one and see the payment schedule the backend calculates. The screens are tabs for now; the flow between them is still to be decided.
 
 ## Quick start
 
@@ -24,7 +25,8 @@ Open the address it prints. By default the data is mocked, so no backend is need
 ## What you should know
 
 - **No business rules live in the frontend.** The form sends what was typed, even if it is empty, and shows the sentences the backend answers with. See the golden rule in [docs/AGENTS.md](docs/AGENTS.md).
-- **Only reading has been tried against a real backend.** Creating and retiring plans have only run against mocks. The API is described in `specs/LOAN_WEB_APP_3/spec.md` and, with the backend running, at `http://localhost:8080/loan-app/swagger-ui/index.html`.
+- **Only reading has been tried against a real backend.** Creating and retiring plans, and quotes, have only run against mocks. The API is described in `specs/LOAN_WEB_APP_3/spec.md` and, with the backend running, at `http://localhost:8080/loan-app/swagger-ui/index.html`.
+- **Quotes are calculated by the backend** (`specs/LOAN_WEB_APP_8/spec.md`). The app converts dollars to cents and formats the answer; the mock does not calculate, it answers the spec's example and a fixed quote.
 - **There is no login screen.** Sign-in is a cookie holding a token, and a gateway turns it into the operator header. Locally the app sends operator 1 itself.
 - **QA, staging and production URLs are placeholders** (`*.invalid`).
 - **Check [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md)** before going live, in particular CSRF protection.
@@ -54,7 +56,8 @@ More in [docs/environments.md](docs/environments.md).
 | --- | --- | --- |
 | `npm run test` | Unit tests | While working |
 | `npm run verify` | Lint, tests with 100% coverage, build, security checks, Sonar | Before a task is finished |
-| `npm run verify:close` | `verify` plus end-to-end tests | When closing a ticket |
+| `npm run test:e2e:chrome` | End-to-end tests in Chrome only | While working, before the QA |
+| `npm run verify:close` | `verify` plus end-to-end tests in every setup | When the user says everything is ready |
 
 `verify` needs some setup:
 

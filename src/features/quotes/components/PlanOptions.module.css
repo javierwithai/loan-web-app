@@ -1,0 +1,13 @@
+/* Cards of one width, side by side with room between them, wrapping onto the next line. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 18rem));
+  gap: var(--space-4) var(--space-5);
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+}
+
+.feedback {
+  min-height: 1lh;
+}

@@ -20,6 +20,11 @@ export function resetPlans(seed: PaymentPlan[] = examplePlans): void {
 
 resetPlans()
 
+/** The plans as they are now, for the other mock handlers. */
+export function currentPlans(): readonly PaymentPlan[] {
+  return plans
+}
+
 export function problemResponse(problem: Problem) {
   return HttpResponse.json(problem, {
     status: problem.status,

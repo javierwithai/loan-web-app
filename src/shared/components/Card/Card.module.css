@@ -3,3 +3,8 @@
   border-radius: var(--radius-card);
   padding: var(--space-4);
 }
+
+.prominent h2 {
+  font-size: var(--font-size-title-large);
+  font-weight: var(--font-weight-strong);
+}

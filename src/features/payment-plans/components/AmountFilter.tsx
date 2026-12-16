@@ -1,5 +1,5 @@
 import { useState, type SubmitEvent } from 'react'
-import { parseHundredths } from '../model/format'
+import { parseHundredths } from '../../../shared/format'
 import styles from './AmountFilter.module.css'
 
 interface Props {
