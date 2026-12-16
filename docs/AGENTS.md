@@ -40,6 +40,7 @@ End-to-end tests run in two steps. While working, run them in Chrome only (`npm 
 
 - Work is delivered from the ticket's branch as a pull request against `main`; the user merges it.
 - Never put a `Claude-Session` line or any session link in a commit message or a pull request description.
+- Never put a `Co-Authored-By` line in a commit message.
 
 ## Messages to the developer
 
