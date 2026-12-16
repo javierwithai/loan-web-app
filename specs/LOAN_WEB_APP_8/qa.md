@@ -1,6 +1,6 @@
 # LOAN_WEB_APP_8: QA
 
-Date: 2026-12-15 (automated gate after the last change)
+Date: 2026-12-16 (automated gate on commit 3c6e1b9)
 Environment: local, Node, Playwright setups of the QA guide (Firefox not tested)
 Data: mocked
 
@@ -13,7 +13,7 @@ Data: mocked
 | build | pass |
 | security (no findings) | pass, after replacing a non-literal `RegExp` in the tests that Semgrep flagged |
 | sonar (nothing detected) | pass, 0 issues, 0 hotspots, quality gate passed (one issue on the tab list was fixed first) |
-| test:e2e (when closing) | pass in the 7 setups: 442 passed, 6 skipped on purpose (two plans-table tests skip the 3 setups of 960px or less, where the table becomes cards). Run 2026-12-15 after the last change |
+| test:e2e (when closing) | pass in the 7 setups: 442 passed, 6 skipped on purpose (two plans-table tests skip the 3 setups of 960px or less, where the table becomes cards). Run 2026-12-16 on commit 3c6e1b9, after the user's go-ahead |
 
 ## Manual checks
 
@@ -23,7 +23,7 @@ Data: mocked
 | Loading, empty, error, success states | covered by tests | |
 | Invalid input, double submit, slow network | covered by tests | the Select buttons ignore clicks while a quote is calculated |
 | Keyboard-only navigation and visible focus | tab keys covered by tests | focus look not checked by eye |
-| Visual check at phone, tablet, desktop | not recorded | the user looked at the screen; which widths was not said |
+| Visual check at phone, tablet, desktop | done by the user | said "it's done" on 2026-12-16; widths not listed |
 | Safari on a real iPhone or Mac | not run | |
 | No console errors or warnings | not run | |
 | Real backend | not run | only mocks; the mock does not calculate |

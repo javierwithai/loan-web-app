@@ -1,6 +1,6 @@
 # LOAN_WEB_APP_8: Loan quote screen
 
-Status: In QA (manual checks pending)
+Status: Done
 Created: 2026-12-15
 
 ## Backend spec
