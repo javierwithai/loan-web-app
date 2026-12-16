@@ -162,8 +162,7 @@ test('never needs sideways scrolling, and stacks into cards on narrow screens', 
   await expect(page.getByRole('button', { name: 'Retire PAY_IN_4' })).toBeVisible()
 })
 
-test('centers every column header and value in the table layout', async ({ page, viewport }) => {
-  test.skip(viewport!.width <= 960, 'Narrow screens show cards.')
+test('centers every column header and value in the table layout', { tag: '@wide' }, async ({ page }) => {
   await openPanel(page)
 
   const alignments = await page

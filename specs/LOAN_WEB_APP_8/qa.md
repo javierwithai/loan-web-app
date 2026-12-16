@@ -13,7 +13,7 @@ Data: mocked
 | build | pass |
 | security (no findings) | pass, after replacing a non-literal `RegExp` in the tests that Semgrep flagged |
 | sonar (nothing detected) | pass, 0 issues, 0 hotspots, quality gate passed (one issue on the tab list was fixed first) |
-| test:e2e (when closing) | pass in the 7 setups: 442 passed, 6 skipped on purpose (two plans-table tests skip the 3 setups of 960px or less, where the table becomes cards). Run 2026-12-16 on commit 3c6e1b9, after the user's go-ahead |
+| test:e2e (when closing) | pass in the 7 setups: 442 passed, 6 skipped (two plans-table tests skipped on narrow screens; afterwards they were tagged `@wide` and the three narrow setups no longer run them, so no test is skipped now). Run 2026-12-16 on commit 3c6e1b9, after the user's go-ahead |
 
 ## Manual checks
 

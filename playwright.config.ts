@@ -1,6 +1,9 @@
 import { defineConfig, devices } from '@playwright/test'
 
 const port = 5180
+
+// Tests tagged `@wide` check the table layout. Narrow screens show cards instead, so they do not run there.
+const WIDE_ONLY = '@wide'
 const app = 'node_modules/.e2e-dist'
 
 export default defineConfig({
@@ -28,14 +31,17 @@ export default defineConfig({
     },
     {
       name: 'android-phone',
+      grepInvert: new RegExp(WIDE_ONLY),
       use: { ...devices['Pixel 7'], viewport: { width: 360, height: 800 } },
     },
     {
       name: 'iphone',
+      grepInvert: new RegExp(WIDE_ONLY),
       use: { ...devices['iPhone 14'], viewport: { width: 390, height: 844 } },
     },
     {
       name: 'ipad-portrait',
+      grepInvert: new RegExp(WIDE_ONLY),
       use: { ...devices['iPad Mini'], viewport: { width: 768, height: 1024 } },
     },
     {

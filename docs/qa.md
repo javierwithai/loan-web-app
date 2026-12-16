@@ -35,6 +35,7 @@ A ticket is never `Done`, and never merged into `main`, until `verify:close` has
 - Every user journey of a feature, with every error case. A ticket that adds or changes a journey updates these tests.
 - Against mocks only: each test serves the API from `src/mocks/handlers/` and forces errors with `page.route`. Nothing reaches a real backend.
 - Setups: Chrome (1366×768), Edge (1920×1080), Safari on Mac (1440×900), Android phone (360×800), iPhone (390×844), iPad portrait (768×1024) and landscape (1024×768). Firefox is not tested.
+- A test that only makes sense on wide screens (the table layout; narrow screens show cards) is tagged `{ tag: '@wide' }`. `playwright.config.ts` does not run it in the three setups of 960px or less. Do not use `test.skip` for this: skipped tests only add noise.
 - Safari, iPhone and iPad run on Playwright's WebKit with device settings. They are not real devices.
 - First time on a machine: `npx playwright install chromium webkit`; Microsoft Edge must be installed.
 
