@@ -32,7 +32,7 @@ The user provides a backend spec for a feature, and we implement the frontend fo
 3. Sonar detects nothing: zero open issues, zero hotspots to review, quality gate passed.
 4. The security checks have no findings: `npm audit`, Semgrep and Gitleaks.
 
-End-to-end tests run in two steps. While working, run them in Chrome only (`npm run test:e2e:chrome`), then ask the user to do the QA. Run them in every setup (`npm run verify:close`) only when the user says everything is ready. Never mark a ticket `Done`, and never merge it into `main`, before they have passed in every setup.
+End-to-end tests run in two steps. While working, run them in Chrome only (`npm run test:e2e:chrome`), then ask the user to do the QA. Run them in every setup (`npm run verify:close`) only when the user says everything is ready. Never mark a ticket `Done`, and never merge it into `main`, before they have passed in every setup. Work is delivered as a pull request against `main` from the ticket's branch; the user merges it, then `main` is checked out and pulled.
 
 `npm run verify` checks all four, plus lint and build. If any part cannot be run, the task is not completed: say so and mark the ticket `Blocked`. The full Definition of Done is in the QA guide.
 
