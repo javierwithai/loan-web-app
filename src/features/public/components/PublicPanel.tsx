@@ -23,7 +23,10 @@ export function PublicPanel({ onGoToCustomer }: Props) {
         </ol>
       </Card>
       <section aria-labelledby="try-it-title" className={styles.tryIt}>
-        <h2 id="try-it-title">Try it</h2>
+        <header className={styles.intro}>
+          <h2 id="try-it-title">Try it</h2>
+          <p>No sign-in needed. Enter a purchase and see what you would pay.</p>
+        </header>
         <QuotePage />
       </section>
       <footer className={styles.next}>

@@ -9,7 +9,7 @@ Data: mocked
 | Check | Result |
 | --- | --- |
 | lint | pass |
-| test:coverage (100%) | pass: 100% lines, branches, functions, statements |
+| test:coverage (100%) | pass: 215 tests, 100% lines, branches, functions, statements |
 | build | pass |
 | security (no findings) | pass |
 | sonar (nothing detected) | pass: gate passed, 0 issues, 0 hotspots |
@@ -20,6 +20,7 @@ Data: mocked
 
 | Check | Result | Notes |
 | --- | --- | --- |
+| "Try it" band restyled and approved by the user | pass | |
 | Welcome, how it works, try it, button, in that order | pass (unit and e2e) | placeholder copy |
 | "Go to customer section" switches panel | pass (unit and e2e) | |
 | Quote screen works inside the panel | pass (e2e) | |

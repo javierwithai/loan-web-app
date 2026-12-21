@@ -8,3 +8,23 @@
   display: flex;
   justify-content: center;
 }
+
+/* The same highlight as the selected option, so the invitation to try stands out from the plain cards. */
+.intro {
+  background: var(--color-surface-highlight);
+  border-radius: var(--radius-card);
+  padding: var(--space-4);
+  text-align: center;
+}
+
+.intro h2 {
+  margin-bottom: var(--space-2);
+  color: var(--color-primary);
+  font-size: var(--font-size-title-large);
+  font-weight: var(--font-weight-strong);
+}
+
+.intro p {
+  margin: 0;
+  color: var(--color-text);
+}
