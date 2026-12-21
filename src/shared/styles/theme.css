@@ -38,6 +38,10 @@
   --duration-leave: 0.45s;
   --duration-enter: 0.9s;
 
+  /* The numbered dots of a timeline and the line that joins them. */
+  --size-marker: 1.75rem;
+  --size-line: 2px;
+
   --radius-card: 24px;
   --radius-control: 12px;
   --radius-pill: 96px;

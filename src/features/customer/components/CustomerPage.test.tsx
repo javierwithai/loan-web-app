@@ -78,7 +78,7 @@ describe('CustomerPage', () => {
     const button = await loanButton(2)
     await user.click(button)
     const table = installments(2)
-    const fold = table.parentElement!.parentElement!.parentElement!
+    const fold = table.parentElement!.parentElement!.parentElement!.parentElement!
 
     // Unfolding ends, and so does something inside: nothing is removed.
     act(() => endAnimation(fold))
@@ -100,14 +100,14 @@ describe('CustomerPage', () => {
     render(<CustomerPage />)
     const button = await loanButton(2)
     expect(button).toHaveAttribute('aria-expanded', 'false')
-    expect(button).toHaveTextContent(/^Show$/)
+    expect(button).toHaveTextContent(/^Show installments$/)
     expect(screen.getByRole('columnheader', { name: 'Details' })).toBeInTheDocument()
     expect(screen.queryByRole('table', { name: /Installments/ })).not.toBeInTheDocument()
 
     await user.click(button)
 
     expect(button).toHaveAttribute('aria-expanded', 'true')
-    expect(button).toHaveTextContent(/^Hide$/)
+    expect(button).toHaveTextContent(/^Hide installments$/)
     expect(button).toHaveAccessibleName('Hide installments of loan 2')
     const [, paid, notPaid, open] = within(installments(2)).getAllByRole('row')
     expect(paid).toHaveTextContent('November 30, 2026$100.00$0.00$100.00Paid')
