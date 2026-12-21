@@ -40,6 +40,16 @@ describe('App', () => {
     expect(screen.getByText('The customer section is coming soon.')).toBeVisible()
   })
 
+  it('switches to the customer panel from the button at the end of the public panel', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: 'Go to customer section' }))
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Customer panel' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Customer' })).toHaveAttribute('aria-current', 'page')
+  })
+
   it('keeps what was typed in a panel when the user comes back to it', async () => {
     const user = userEvent.setup()
     render(<App />)

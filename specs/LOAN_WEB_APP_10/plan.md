@@ -10,15 +10,15 @@ New feature `src/features/public/` with a `PublicPanel` that puts a welcome, the
 
 ## Tasks
 
-1. [ ] Ticket branch `LOAN_WEB_APP_10-public-screen` from `main`, after ticket 9 is merged.
-2. [ ] Welcome section (semantic tags, theme only).
-3. [ ] "How it works" section with the explanation, in simple steps.
-4. [ ] "Try it" section: the existing quote screen, unchanged.
-5. [ ] "Go to customer section" button at the end, switching the panel.
-6. [ ] Layout for narrow, medium and wide screens.
-7. [ ] Unit tests for every task, 100% coverage.
-8. [ ] e2e journey (Chrome only): read the page, get a quote, go to the customer section. Record in `qa.md`.
-9. [ ] Update `README.md`, `npm run verify`, ask the user for the QA, deliver as a PR.
+1. [x] Ticket branch `LOAN_WEB_APP_10-public-screen` from `main`, after ticket 9 is merged.
+2. [x] Welcome section (semantic tags, theme only).
+3. [x] "How it works" section with the explanation, in simple steps.
+4. [x] "Try it" section: the existing quote screen, unchanged.
+5. [x] "Go to customer section" button at the end, switching the panel.
+6. [x] Layout for narrow, medium and wide screens.
+7. [x] Unit tests for every task, 100% coverage.
+8. [x] e2e journey (Chrome only): read the page, get a quote, go to the customer section. Record in `qa.md`.
+9. [x] Update `README.md`, `npm run verify`, ask the user for the QA, deliver as a PR.
 
 ## Mocks
 
