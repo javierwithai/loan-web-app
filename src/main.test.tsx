@@ -12,7 +12,7 @@ describe('main', () => {
 
     await import('./main')
 
-    expect(await screen.findByRole('heading', { name: 'Loan operator panel' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Public panel' })).toBeInTheDocument()
   })
 
   it('fails when #root is missing', async () => {

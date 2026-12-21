@@ -63,8 +63,14 @@ export const test = base.extend<{ mockApi: void }>({
 /** The codes of the listed plans, in order. */
 export const listedCodes = (page: Page) => page.getByRole('rowheader')
 
-export async function openPanel(page: Page) {
+/** Opens the app and goes to the operator panel, where the plans are. */
+export async function goToOperator(page: Page) {
   await page.goto('/')
+  await page.getByRole('button', { name: 'Operator' }).click()
+}
+
+export async function openPanel(page: Page) {
+  await goToOperator(page)
   await expect(page.getByRole('table')).toBeVisible()
 }
 
@@ -89,6 +95,5 @@ export const QUOTES_URL = '**/loan-app/v1/quotes*'
 
 export async function openQuote(page: Page) {
   await page.goto('/')
-  await page.getByRole('tab', { name: 'Quote' }).click()
   await expect(page.getByRole('heading', { name: 'Get a quote' })).toBeVisible()
 }
