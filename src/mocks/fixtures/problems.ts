@@ -157,6 +157,12 @@ export const problems = {
     code: 'FORBIDDEN',
     detail: 'You do not have permission to do this.',
   },
+  userNotFound: {
+    status: 404,
+    title: 'Not Found',
+    code: 'USER_NOT_FOUND',
+    detail: 'We could not find that user.',
+  },
   planNotFound: {
     status: 404,
     title: 'Not Found',

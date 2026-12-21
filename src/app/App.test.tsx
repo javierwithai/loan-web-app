@@ -11,7 +11,7 @@ describe('App', () => {
     expect(screen.getByText('Environment: test')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Get a quote' })).toBeVisible()
     expect(screen.getByRole('button', { name: 'Public' })).toHaveAttribute('aria-current', 'page')
-    await screen.findByRole('table', { hidden: true })
+    await screen.findByRole('table', { hidden: true, name: 'Payment plans' })
   })
 
   it('has a button for each role and no tabs', () => {
@@ -37,7 +37,7 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Customer' }))
 
     expect(screen.getByRole('heading', { level: 1, name: 'Customer panel' })).toBeInTheDocument()
-    expect(screen.getByText('The customer section is coming soon.')).toBeVisible()
+    expect(await screen.findByRole('heading', { name: /^Welcome, / })).toBeVisible()
   })
 
   it('switches to the customer panel from the button at the end of the public panel', async () => {

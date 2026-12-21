@@ -12,6 +12,7 @@ Unanswered questions that affect the app. When one is answered, move it to "Answ
 | 4 | What are the QA, staging and production URLs? | Infrastructure | `*.invalid` placeholders | LOAN_WEB_APP_1 | 2026-12-14 |
 | 6 | What makes a new plan "worth it": coverage of purchase amounts, customer cost or expected profit? | Product | Compares terms and amount ranges only | LOAN_WEB_APP_3 | 2026-12-14 |
 | 14 | Wording of the welcome and "how it works" text of the public screen. | Product | Placeholder copy | LOAN_WEB_APP_10 | 2026-12-21 |
+| 16 | When deployed, where does the app get the signed-in customer's id for the path `/v1/users/{userId}`? | Backend / gateway | `VITE_CUSTOMER_USER_ID`, a placeholder outside development and test | LOAN_WEB_APP_12 | 2026-12-21 |
 
 ## Answered
 

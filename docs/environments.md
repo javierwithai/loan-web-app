@@ -19,6 +19,7 @@ The QA, staging and production URLs in the `.env.*` files are placeholders (`*.i
 | `VITE_APP_ENV` | Environment name |
 | `VITE_API_BASE_URL` | Backend base URL, including the `/loan-app` context path |
 | `VITE_ENABLE_MOCKS` | `true` to serve mocked API responses in the browser |
+| `VITE_CUSTOMER_USER_ID` | The customer whose panel is shown. Required. In development and test it is also sent as `Requesting-User-Id` on the customer's requests |
 | `VITE_DEV_OPERATOR_ID` | Optional, development and test only: sent as `Requesting-User-Id` in place of the gateway |
 
 ## Sign-in and the local backend

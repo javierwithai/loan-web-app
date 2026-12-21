@@ -1,6 +1,6 @@
 # LOAN_WEB_APP_12: Customer screen, without the popup
 
-Status: Draft
+Status: Done
 Created: 2026-12-21
 
 ## Backend spec
@@ -58,15 +58,17 @@ Customer user id 1000 (created on the server), from a config value. Decided 2026
 
 ## Acceptance criteria
 
-- [ ] A welcome message with the customer's name.
-- [ ] The rest of the customer's info is shown.
-- [ ] The list of the customer's loans, info only, newest first.
-- [ ] Clicking a loan shows its installments with their state.
-- [ ] Loading, empty, error and success states for the customer and for the loans; the backend's messages shown as sent.
-- [ ] Same theme as the quote screen.
+- [x] A welcome message with the customer's name.
+- [x] The rest of the customer's info is shown.
+- [x] The list of the customer's loans, info only, newest first.
+- [x] The "Show" button of a loan shows its installments with their state (see Changes).
+- [x] Loading, empty, error and success states for the customer and for the loans; the backend's messages shown as sent.
+- [x] Same theme as the quote screen.
 
 ## Out of scope
 
 The "Take a new loan" button and its popup (ticket 13). Any calculation: every figure comes from the backend.
 
 ## Changes
+
+- 2026-12-21 (user, during QA): installments are opened with a "Show" button in a "Details" column at the end of the loans table, not by clicking the loan's name. The button reads "Hide" while they are open.

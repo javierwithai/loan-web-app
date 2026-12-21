@@ -39,16 +39,21 @@ export interface RequestOptions {
   body?: unknown
   /** The operation needs an operator. */
   asOperator?: boolean
+  /** The request is the customer's own. */
+  asCustomer?: boolean
   signal?: AbortSignal
 }
 
-function buildHeaders({ body, asOperator }: RequestOptions): Headers {
+function buildHeaders({ body, asOperator, asCustomer }: RequestOptions): Headers {
   const headers = new Headers({ Accept: 'application/json' })
   if (body !== undefined) {
     headers.set('Content-Type', 'application/json')
   }
   if (asOperator && env.devOperatorId) {
     headers.set('Requesting-User-Id', env.devOperatorId)
+  }
+  if (asCustomer && env.devCustomerId) {
+    headers.set('Requesting-User-Id', env.devCustomerId)
   }
   return headers
 }

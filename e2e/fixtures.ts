@@ -2,6 +2,7 @@ import { test as base, expect, type Page } from '@playwright/test'
 import { getResponse } from 'msw'
 import { examplePlans } from '../src/mocks/fixtures/paymentPlans'
 import { fieldProblems, problems, validationFailed, type Problem } from '../src/mocks/fixtures/problems'
+import { createCustomerHandlers } from '../src/mocks/handlers/customer'
 import { createPaymentPlanHandlers, resetPlans } from '../src/mocks/handlers/paymentPlans'
 import { createQuoteHandlers } from '../src/mocks/handlers/quotes'
 
@@ -23,6 +24,7 @@ async function serveMockApi(page: Page, baseURL: string) {
   const handlers = [
     ...createPaymentPlanHandlers(`${baseURL}/loan-app`),
     ...createQuoteHandlers(`${baseURL}/loan-app`),
+    ...createCustomerHandlers(`${baseURL}/loan-app`),
   ]
   await page.route('**/loan-app/v1/**', async (route) => {
     const request = route.request()
@@ -91,7 +93,8 @@ export async function fillPlan(page: Page, values: Partial<Record<string, string
     ...values,
   }
   for (const [label, value] of Object.entries(plan)) {
-    await page.getByLabel(label).fill(value!)
+    // Only text fields: the customer's buttons are also named after installments.
+    await page.getByRole('textbox', { name: label }).fill(value!)
   }
 }
 
