@@ -276,3 +276,16 @@ test('switches panels with the keyboard and keeps what was typed', async ({ page
 
   await expect(page.getByLabel(amount)).toHaveValue('42')
 })
+
+test('the public panel welcomes, explains, lets the visitor try a quote and goes to the customer section', async ({ page }) => {
+  await openQuote(page)
+
+  await expect(page.getByRole('heading', { name: 'Welcome to the loan app' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Here is how it works, simple!' })).toBeVisible()
+  await seeOptions(page, '300')
+  await expect(page.getByRole('region', { name: 'Payment options' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Go to customer section' }).click()
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Customer panel' })).toBeVisible()
+})

@@ -1,0 +1,10 @@
+.tryIt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.next {
+  display: flex;
+  justify-content: center;
+}

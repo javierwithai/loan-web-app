@@ -1,6 +1,6 @@
 # LOAN_WEB_APP_10: Public screen
 
-Status: Draft
+Status: In QA
 Created: 2026-12-21
 
 ## Backend spec
@@ -40,11 +40,11 @@ Skeleton (4): "(4) customer panel" with the popup on top, showing three circles 
 
 ## Acceptance criteria
 
-- [ ] The public panel shows a commercial welcome ("Welcome to the loan app").
-- [ ] A short "how it works" explanation follows.
-- [ ] Then the quote screen, unchanged, as "try it".
-- [ ] A "Go to customer section" button at the end switches to the customer panel.
-- [ ] Same theme as the rest of the app.
+- [x] The public panel shows a commercial welcome ("Welcome to the loan app").
+- [x] A short "how it works" explanation follows.
+- [x] Then the quote screen, unchanged, as "try it".
+- [x] A "Go to customer section" button at the end switches to the customer panel.
+- [x] Same theme as the rest of the app.
 
 ## Out of scope
 

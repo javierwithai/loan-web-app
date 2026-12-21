@@ -9,7 +9,7 @@ An operator can:
 - List the payment plans, include retired ones and filter by purchase amount.
 - Create a plan.
 - Retire a plan. Plans are never edited or deleted.
-- Get a quote: enter a purchase amount and optionally a start date, see the payment plans the backend offers as cards, select one and see the payment schedule the backend calculates. The app has three panels, public, customer and operator, chosen with the buttons in the header. It opens on the public panel, which holds the quote screen; the plans are in the operator panel; the customer panel is still empty (LOAN_WEB_APP_12).
+- Get a quote: enter a purchase amount and optionally a start date, see the payment plans the backend offers as cards, select one and see the payment schedule the backend calculates. The app has three panels, public, customer and operator, chosen with the buttons in the header. It opens on the public panel: a welcome, a short "how it works", the quote screen as "Try it" and a "Go to customer section" button (placeholder copy, OPEN_QUESTIONS.md #14); the plans are in the operator panel; the customer panel is still empty (LOAN_WEB_APP_12).
 
 ## Quick start
 
