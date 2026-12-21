@@ -25,6 +25,10 @@ The user provides a backend spec for a feature, and we implement the frontend fo
 6. Report results honestly: say what was run, what failed and what was skipped.
 7. Keep `README.md` current. Whenever something new is added to the app (a feature, command, variable, requirement or setup step), update it in the same ticket.
 
+## Check first, test later
+
+When the user asks for something, build it, then stop so they can check it. **Run no tests until the user says to**: not unit tests, end-to-end tests, `verify` or `verify:close`. Do not ask to run them before the user has checked the work.
+
 ## A task is not completed until
 
 1. All unit tests pass.
@@ -32,7 +36,7 @@ The user provides a backend spec for a feature, and we implement the frontend fo
 3. Sonar detects nothing: zero open issues, zero hotspots to review, quality gate passed.
 4. The security checks have no findings: `npm audit`, Semgrep and Gitleaks.
 
-End-to-end tests run in two steps. While working, run them in Chrome only (`npm run test:e2e:chrome`), then ask the user to do the QA. Run them in every setup (`npm run verify:close`) only when the user says everything is ready. Never mark a ticket `Done`, and never merge it into `main`, before they have passed in every setup. Work is delivered as a pull request against `main` from the ticket's branch; the user merges it, then `main` is checked out and pulled.
+End-to-end tests run in two steps. When the user has checked the work and says to run tests, run them in Chrome only (`npm run test:e2e:chrome`). Run them in every setup (`npm run verify:close`) only when the user says everything is ready. Never mark a ticket `Done`, and never merge it into `main`, before they have passed in every setup. Work is delivered as a pull request against `main` from the ticket's branch; the user merges it, then `main` is checked out and pulled.
 
 `npm run verify` checks all four, plus lint and build. If any part cannot be run, the task is not completed: say so and mark the ticket `Blocked`. The full Definition of Done is in the QA guide.
 
@@ -79,8 +83,8 @@ Read all of these; each one is part of these instructions.
 | `npm run build` / `build:qa` / `build:staging` | Build for production, QA or staging |
 | `npm run preview` | Serve the last build locally |
 | `npm run security` | Run `npm audit`, Semgrep and Gitleaks (needs Docker) |
-| `npm run test:e2e:chrome` | Run the Playwright journeys in Chrome only: while working, before asking for the QA |
+| `npm run test:e2e:chrome` | Run the Playwright journeys in Chrome only: when the user says to run tests |
 | `npm run test:e2e` | Run the Playwright journeys against mocks in every setup |
-| `npm run verify:close` | `verify` plus end-to-end tests in every setup: run when the user says everything is ready |
+| `npm run verify:close` | `verify` plus end-to-end tests in every setup: run only when the user says everything is ready |
 | `npm run sonar` | Run the Sonar analysis (needs `SONAR_TOKEN`) |
-| `npm run verify` | Lint, coverage, build, security and Sonar: run before closing any task |
+| `npm run verify` | Lint, coverage, build, security and Sonar: run before closing any task, when the user says to |

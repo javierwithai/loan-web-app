@@ -26,6 +26,33 @@ describe('Modal', () => {
     expect(screen.getByRole('dialog', { name: 'New thing' })).toBeInTheDocument()
   })
 
+  it('has no close button when it asks for confirmation', () => {
+    render(
+      <Modal title="Sure?" confirmation open onClose={() => {}}>
+        <button type="button">Yes</button>
+      </Modal>,
+    )
+
+    expect(screen.queryByRole('button', { name: 'Close' })).not.toBeInTheDocument()
+  })
+
+  it('stays while a confirmation fades out, and then closes', () => {
+    animations.held = true
+    const confirmation = (open: boolean) => (
+      <Modal title="Sure?" confirmation open={open} onClose={() => {}}>
+        <p>Text</p>
+      </Modal>
+    )
+    const { rerender } = render(confirmation(true))
+    const dialog = screen.getByRole('dialog')
+
+    rerender(confirmation(false))
+    expect(dialog).toHaveAttribute('open')
+
+    act(() => endAnimation(dialog))
+    expect(dialog).not.toHaveAttribute('open')
+  })
+
   it('asks to close with its button', async () => {
     const onClose = vi.fn()
     render(popup(true, onClose))

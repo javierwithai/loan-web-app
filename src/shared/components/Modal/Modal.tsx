@@ -5,9 +5,11 @@ import styles from './Modal.module.css'
 interface Props {
   readonly title: string
   readonly open: boolean
-  /** Takes the whole screen but for a margin, whatever it holds, and fades in and out. */
+  /** Takes the whole screen but for a margin, whatever it holds. It fades in and out. */
   readonly full?: boolean
-  /** Called when the popup closes, by its button or by Escape. */
+  /** A small popup that asks a question, fading in and out. It has no close button: its content offers the answers. */
+  readonly confirmation?: boolean
+  /** Called when the popup closes, by its button, if it has one, or by Escape. */
   readonly onClose: () => void
   readonly children: ReactNode
 }
@@ -16,17 +18,23 @@ interface Props {
  * A popup on the native dialog, which keeps focus inside, closes on Escape and returns focus.
  * The content stays mounted while closed, so what the user typed is still there when it opens again.
  */
-export function Modal({ title, open, full = false, onClose, children }: Props) {
+export function Modal({ title, open, full = false, confirmation = false, onClose, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
-  // A full popup stays for a moment after `open` is off, as it was, while it fades out.
+  // A popup that fades stays for a moment after `open` is off, as it was, while it fades out.
   const [kept, setKept] = useState(open)
   if (open && !kept) {
     setKept(true)
   }
-  const closing = full && kept && !open
+  const fades = full || confirmation
+  const closing = fades && kept && !open
   const showing = open || closing
-  const classes = [styles.popup, full && styles.full, closing && styles.closing].filter(Boolean).join(' ')
+  const classes = [
+    styles.popup,
+    full && styles.full,
+    confirmation && styles.confirmation,
+    closing && styles.closing,
+  ].filter(Boolean).join(' ')
 
   useEffect(() => {
     const dialog = ref.current!
@@ -45,7 +53,7 @@ export function Modal({ title, open, full = false, onClose, children }: Props) {
       onClose={onClose}
       // Escape would close it at once: ask to close instead, so it fades out.
       onCancel={(event) => {
-        if (full) {
+        if (fades) {
           event.preventDefault()
           onClose()
         }
@@ -58,9 +66,11 @@ export function Modal({ title, open, full = false, onClose, children }: Props) {
     >
       <header className={styles.heading}>
         <h2 id={titleId}>{title}</h2>
-        <button type="button" onClick={onClose}>
-          Close
-        </button>
+        {!confirmation && (
+          <button type="button" onClick={onClose}>
+            Close
+          </button>
+        )}
       </header>
       <Frozen frozen={closing}>{children}</Frozen>
     </dialog>

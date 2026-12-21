@@ -20,6 +20,16 @@
   align-items: start;
 }
 
+/* It may open from a table cell: its text does not follow the cell's alignment. */
+.confirmation {
+  width: min(24rem, calc(100% - 2 * var(--space-3)));
+  text-align: center;
+}
+
+.confirmation .heading {
+  justify-content: center;
+}
+
 .full {
   width: calc(100% - 2 * var(--space-3));
   max-width: none;
@@ -27,22 +37,24 @@
   max-height: none;
 }
 
+.confirmation[open],
 .full[open],
 .full :is([role='alert'], [role='status']) {
   animation: appear var(--duration-enter) ease-out;
 }
 
+.confirmation::backdrop,
 .full::backdrop {
   animation: fade-in var(--duration-enter) ease-out;
 }
 
 /* Not `inert`: the focus has to be inside for the browser to give it back when the popup closes. */
-.full.closing[open] {
+.closing[open] {
   pointer-events: none;
   animation: disappear var(--duration-leave) ease-in forwards;
 }
 
-.full.closing::backdrop {
+.closing::backdrop {
   animation: fade-out var(--duration-leave) ease-in forwards;
 }
 
@@ -79,14 +91,16 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .confirmation[open],
+  .confirmation::backdrop,
   .full[open],
   .full :is([role='alert'], [role='status']) {
     animation: none;
   }
 
   /* Not `none`: the end of the animation is what closes the popup. */
-  .full.closing[open],
-  .full.closing::backdrop {
+  .closing[open],
+  .closing::backdrop {
     animation-duration: 1ms;
   }
 }

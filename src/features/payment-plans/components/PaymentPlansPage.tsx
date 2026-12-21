@@ -11,6 +11,7 @@ import { AmountFilter } from './AmountFilter'
 import { CreatePlanForm } from './CreatePlanForm'
 import styles from './PaymentPlansPage.module.css'
 import { PlanList } from './PlanList'
+import { RetireDialog } from './RetireDialog'
 
 interface Notice {
   text: string
@@ -23,6 +24,9 @@ export function PaymentPlansPage() {
   const [revision, setRevision] = useState(0)
   const [notice, setNotice] = useState<Notice>()
   const [creating, setCreating] = useState(false)
+  // Kept after the popup closes, so it can fade out as it was.
+  const [asked, setAsked] = useState<{ plan: PaymentPlan; open: boolean }>()
+  const [sending, setSending] = useState<number[]>([])
   const listed = usePlans(includeRetired, amount, revision)
 
   const reload = () => setRevision((current) => current + 1)
@@ -41,6 +45,14 @@ export function PaymentPlansPage() {
         reload()
       }
     }
+  }
+
+  async function confirmRetire(plan: PaymentPlan) {
+    setSending((ids) => [...ids, plan.id])
+    await retire(plan)
+    setSending((ids) => ids.filter((id) => id !== plan.id))
+    // By now the popup may be asking about another plan.
+    setAsked((current) => (current?.plan.id === plan.id ? { plan, open: false } : current))
   }
 
   function created(plan: PaymentPlan) {
@@ -73,8 +85,18 @@ export function PaymentPlansPage() {
             {notice.text}
           </Message>
         )}
-        <PlanList {...listed} filtered={amount !== undefined} onRetire={retire} />
+        <PlanList {...listed} filtered={amount !== undefined} onRetire={(plan) => setAsked({ plan, open: true })} />
       </Card>
+      {/* Outside the table, which is replaced while it reloads. */}
+      {asked && (
+        <RetireDialog
+          code={asked.plan.code}
+          open={asked.open}
+          sending={sending.includes(asked.plan.id)}
+          onConfirm={() => confirmRetire(asked.plan)}
+          onClose={() => setAsked({ plan: asked.plan, open: false })}
+        />
+      )}
       <Modal title="New plan" open={creating} onClose={() => setCreating(false)}>
         <CreatePlanForm onCreated={created} />
       </Modal>

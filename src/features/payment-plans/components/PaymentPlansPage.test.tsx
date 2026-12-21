@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
@@ -137,14 +137,47 @@ describe('retiring a plan', () => {
   const confirm = (user: ReturnType<typeof userEvent.setup>) =>
     user.click(screen.getByRole('button', { name: 'Yes, retire' }))
 
-  it('asks first, and cancelling changes nothing', async () => {
+  // Focus in the popup and back is the browser's own; the end-to-end tests check it.
+  it('asks first in a popup, and cancelling changes nothing', async () => {
     const user = await askToRetire()
-    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus()
+    const popup = screen.getByRole('dialog', { name: 'Retire PAY_IN_4?' })
+    expect(popup).toHaveTextContent('This cannot be undone.')
+    expect(within(popup).queryByRole('button', { name: 'Close' })).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    await user.click(within(popup).getByRole('button', { name: 'Cancel' }))
 
-    expect(screen.getByRole('button', { name: 'Retire PAY_IN_4' })).toHaveFocus()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(listedCodes()).toContain('PAY_IN_4')
+  })
+
+  it('leaves the question about another plan open when an earlier retirement ends', async () => {
+    let answer = () => {}
+    const held = new Promise<void>((resolve) => {
+      answer = resolve
+    })
+    // Nothing is returned, so the usual handler answers once released.
+    server.use(http.patch('*/v1/payment-plans/1', () => held))
+    const user = await askToRetire()
+    await confirm(user)
+    // What Escape does.
+    act(() => screen.getByRole<HTMLDialogElement>('dialog').close())
+    await user.click(screen.getByRole('button', { name: 'Retire MONTHS_3' }))
+
+    answer()
+
+    expect(await screen.findByText('PAY_IN_4 was retired.')).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Retire MONTHS_3?' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Yes, retire' })).toBeEnabled()
+  })
+
+  it('takes no second answer while the plan is being retired', async () => {
+    server.use(http.patch('*/v1/payment-plans/1', () => new Promise<never>(() => {})))
+    const user = await askToRetire()
+
+    await confirm(user)
+
+    expect(screen.getByRole('button', { name: 'Yes, retire' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled()
   })
 
   it('retires after confirmation', async () => {
