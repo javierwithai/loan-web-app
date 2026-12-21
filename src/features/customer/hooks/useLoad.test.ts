@@ -23,6 +23,6 @@ describe('useLoad', () => {
     })
 
     expect(signals.map((signal) => signal.aborted)).toEqual([true])
-    expect(view.result.current).toEqual({})
+    expect(view.result.current).toEqual({ reload: expect.any(Function) })
   })
 })

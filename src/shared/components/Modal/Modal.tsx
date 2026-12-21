@@ -1,9 +1,12 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { Frozen } from '../Frozen/Frozen'
 import styles from './Modal.module.css'
 
 interface Props {
   readonly title: string
   readonly open: boolean
+  /** Takes the whole screen but for a margin, whatever it holds, and fades in and out. */
+  readonly full?: boolean
   /** Called when the popup closes, by its button or by Escape. */
   readonly onClose: () => void
   readonly children: ReactNode
@@ -13,28 +16,53 @@ interface Props {
  * A popup on the native dialog, which keeps focus inside, closes on Escape and returns focus.
  * The content stays mounted while closed, so what the user typed is still there when it opens again.
  */
-export function Modal({ title, open, onClose, children }: Props) {
+export function Modal({ title, open, full = false, onClose, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
+  // A full popup stays for a moment after `open` is off, as it was, while it fades out.
+  const [kept, setKept] = useState(open)
+  if (open && !kept) {
+    setKept(true)
+  }
+  const closing = full && kept && !open
+  const showing = open || closing
+  const classes = [styles.popup, full && styles.full, closing && styles.closing].filter(Boolean).join(' ')
 
   useEffect(() => {
     const dialog = ref.current!
-    if (open && !dialog.open) {
+    if (showing && !dialog.open) {
       dialog.showModal()
-    } else if (!open && dialog.open) {
+    } else if (!showing && dialog.open) {
       dialog.close()
     }
-  }, [open])
+  }, [showing])
 
   return (
-    <dialog ref={ref} className={styles.popup} aria-labelledby={titleId} onClose={onClose}>
+    <dialog
+      ref={ref}
+      className={classes}
+      aria-labelledby={titleId}
+      onClose={onClose}
+      // Escape would close it at once: ask to close instead, so it fades out.
+      onCancel={(event) => {
+        if (full) {
+          event.preventDefault()
+          onClose()
+        }
+      }}
+      onAnimationEnd={(event) => {
+        if (closing && event.target === event.currentTarget) {
+          setKept(false)
+        }
+      }}
+    >
       <header className={styles.heading}>
         <h2 id={titleId}>{title}</h2>
         <button type="button" onClick={onClose}>
           Close
         </button>
       </header>
-      {children}
+      <Frozen frozen={closing}>{children}</Frozen>
     </dialog>
   )
 }

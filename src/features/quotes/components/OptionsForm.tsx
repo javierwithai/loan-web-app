@@ -1,5 +1,6 @@
 import { useState, type SubmitEvent } from 'react'
 import type { ApiError } from '../../../shared/api/client'
+import { splitError } from '../../../shared/api/splitError'
 import { Button } from '../../../shared/components/Button/Button'
 import { errorId } from '../../../shared/components/Field/errorId'
 import { Field } from '../../../shared/components/Field/Field'
@@ -23,26 +24,13 @@ interface Props {
   readonly onAmountEdit: () => void
 }
 
-// The backend's sentence about the amount goes next to the field; any other sentence is for the whole form.
-function splitError(error: ApiError | undefined) {
-  if (!error) {
-    return {}
-  }
-  const amount = error.errors.filter(({ field }) => field === 'amount').map(({ message }) => message)
-  const others = error.errors.filter(({ field }) => field !== 'amount').map(({ message }) => message)
-  return {
-    amount: amount.join(' ') || undefined,
-    general: error.errors.length > 0 ? others.join(' ') || undefined : error.message,
-  }
-}
-
 export function OptionsForm({ loading, error, startDate, onStartDateChange, onSubmit, onAmountEdit }: Props) {
   const [amount, setAmount] = useState('')
   // An error is out of date once the user changes the field it is about.
   const [amountEdited, setAmountEdited] = useState(false)
 
-  const split = splitError(error)
-  const amountError = amountEdited ? undefined : split.amount
+  const split = splitError(error, 'amount')
+  const amountError = amountEdited ? undefined : split.field
 
   function submit(event: SubmitEvent) {
     event.preventDefault()

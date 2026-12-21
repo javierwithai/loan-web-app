@@ -41,10 +41,12 @@ export interface RequestOptions {
   asOperator?: boolean
   /** The request is the customer's own. */
   asCustomer?: boolean
+  /** Names an operation that must not be done twice. */
+  idempotencyKey?: string
   signal?: AbortSignal
 }
 
-function buildHeaders({ body, asOperator, asCustomer }: RequestOptions): Headers {
+function buildHeaders({ body, asOperator, asCustomer, idempotencyKey }: RequestOptions): Headers {
   const headers = new Headers({ Accept: 'application/json' })
   if (body !== undefined) {
     headers.set('Content-Type', 'application/json')
@@ -54,6 +56,9 @@ function buildHeaders({ body, asOperator, asCustomer }: RequestOptions): Headers
   }
   if (asCustomer && env.devCustomerId) {
     headers.set('Requesting-User-Id', env.devCustomerId)
+  }
+  if (idempotencyKey !== undefined) {
+    headers.set('Idempotency-Key', idempotencyKey)
   }
   return headers
 }

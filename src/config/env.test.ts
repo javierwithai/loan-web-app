@@ -5,6 +5,7 @@ const valid = {
   VITE_APP_ENV: 'qa',
   VITE_API_BASE_URL: 'https://api.example.test',
   VITE_CUSTOMER_USER_ID: '1000',
+  VITE_DEFAULT_MERCHANT_ID: '1',
 }
 
 describe('parseEnv', () => {
@@ -14,6 +15,7 @@ describe('parseEnv', () => {
       apiBaseUrl: 'https://api.example.test',
       enableMocks: false,
       customerUserId: '1000',
+      defaultMerchantId: '1',
     })
   })
 
@@ -21,7 +23,7 @@ describe('parseEnv', () => {
     expect(parseEnv({ ...valid, VITE_ENABLE_MOCKS: 'true' }).enableMocks).toBe(true)
   })
 
-  it.each(['VITE_APP_ENV', 'VITE_API_BASE_URL', 'VITE_CUSTOMER_USER_ID'])('requires %s', (name) => {
+  it.each(['VITE_APP_ENV', 'VITE_API_BASE_URL', 'VITE_CUSTOMER_USER_ID', 'VITE_DEFAULT_MERCHANT_ID'])('requires %s', (name) => {
     expect(() => parseEnv({ ...valid, [name]: '' })).toThrow(name)
     expect(() => parseEnv({ ...valid, [name]: undefined })).toThrow(name)
   })

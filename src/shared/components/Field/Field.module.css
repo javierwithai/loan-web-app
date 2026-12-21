@@ -10,3 +10,8 @@
   margin: 0;
   font-size: var(--font-size-small);
 }
+
+.stretch {
+  align-self: stretch;
+  max-width: none;
+}

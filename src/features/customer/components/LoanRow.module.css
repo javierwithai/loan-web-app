@@ -1,0 +1,78 @@
+/* A table row cannot change its height little by little, so what is inside it does. The space goes in there too. */
+.details > td {
+  padding: 0;
+}
+
+.fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: unfold var(--duration-enter) ease-in-out;
+}
+
+.clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.content {
+  padding: var(--space-3) var(--space-2);
+}
+
+.closing .fold {
+  animation: fold var(--duration-leave) ease-in-out forwards;
+}
+
+@keyframes unfold {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+@keyframes fold {
+  to {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+/* On narrow screens the row is a card: its own space and border grow and shrink with it. */
+@media (max-width: 60rem) {
+  .content {
+    padding: var(--space-1) 0;
+  }
+
+  tbody .details {
+    animation: open-card var(--duration-enter) ease-in-out;
+  }
+
+  tbody .details.closing {
+    animation: close-card var(--duration-leave) ease-in-out forwards;
+  }
+}
+
+@keyframes open-card {
+  from {
+    padding-block: 0;
+    margin-bottom: 0;
+    border-color: transparent;
+  }
+}
+
+@keyframes close-card {
+  to {
+    padding-block: 0;
+    margin-bottom: 0;
+    border-color: transparent;
+  }
+}
+
+/* Not `none`: the end of the animation is what removes the row. */
+@media (prefers-reduced-motion: reduce) {
+  .fold,
+  .closing .fold,
+  tbody .details,
+  tbody .details.closing {
+    animation-duration: 1ms;
+  }
+}

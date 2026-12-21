@@ -8,12 +8,14 @@ interface Props {
   readonly controlId: string
   readonly label: string
   readonly error?: string
+  /** Takes the whole width there is. */
+  readonly stretch?: boolean
   readonly children: ReactNode
 }
 
-export function Field({ controlId, label, error, children }: Props) {
+export function Field({ controlId, label, error, stretch = false, children }: Props) {
   return (
-    <div className={styles.field}>
+    <div className={stretch ? `${styles.field} ${styles.stretch}` : styles.field}>
       <label htmlFor={controlId}>{label}</label>
       {children}
       {error && (

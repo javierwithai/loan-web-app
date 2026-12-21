@@ -17,6 +17,9 @@ test('welcomes the customer with their information and lists their loans', async
   await expect(welcome).toContainText('lucia.fernandez@example.com')
   await expect(welcome).toContainText('$1,500.00')
   await expect(page.getByRole('rowheader')).toHaveText(['Loan 2', 'Loan 1'])
+  // Each plan by its name, not its code.
+  await expect(page.getByRole('row', { name: /Loan 2/ })).toContainText('3 months')
+  await expect(page.getByRole('row', { name: /Loan 1/ })).toContainText('Pay in 4')
   // Nothing is left on the screen for the installments of a closed loan.
   await expect(page.locator('tbody tr:visible')).toHaveCount(2)
 })

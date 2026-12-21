@@ -11,3 +11,18 @@
 .feedback {
   min-height: 1lh;
 }
+
+.centered {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.centered > li {
+  width: min(18rem, 100%);
+}
+
+/* In the popup, a little room above the button. */
+.centered .feedback {
+  min-height: 0.5rem;
+}

@@ -1,6 +1,6 @@
 # LOAN_WEB_APP_13: Popup to take a new loan
 
-Status: Draft
+Status: Done
 Created: 2026-12-21
 
 ## Backend spec
@@ -64,16 +64,20 @@ Skeleton (4): "(4) customer panel" with the popup on top, showing three circles 
 
 ## Acceptance criteria
 
-- [ ] A "Take a new loan" button in the customer panel opens a popup with a three-step indicator.
-- [ ] Step 1: what quantity to finance. The credit decision is asked for it: if declined, the reasons are shown in this step and the user cannot continue; if approved, the popup goes to step 2.
-- [ ] Step 2: the plans available for that quantity, and the installments of a plan shown as in the quote screen.
-- [ ] Step 3: a summary and an "I want it" button that creates the loan.
-- [ ] After creation the popup closes and the loan appears in the customer's list.
-- [ ] Backend errors (including declines and `CREDIT_DECLINED` reasons) shown as sent, in the step where they happen. No double submit; a retry reuses the same `Idempotency-Key`.
-- [ ] Same theme as the quote screen.
+- [x] A "Take a new loan" button in the customer panel opens a popup with a three-step indicator.
+- [x] Step 1: what quantity to finance. The credit decision is asked for it: if declined, the reasons are shown in this step and the user cannot continue; if approved, the popup goes to step 2.
+- [x] Step 2: the plans available for that quantity, and the installments of a plan shown as in the quote screen.
+- [x] Step 3: a summary and an "I want it" button that creates the loan.
+- [x] After creation the popup closes and the loan appears in the customer's list.
+- [x] Backend errors (including declines and `CREDIT_DECLINED` reasons) shown as sent, in the step where they happen. No double submit; a retry reuses the same `Idempotency-Key`.
+- [x] Same theme as the quote screen.
 
 ## Out of scope
 
 Any rule on the amount, the plans offered or the figures: all come from the backend.
 
 ## Changes
+
+- 2026-12-21, asked by the user after trying the popup: it takes the whole screen; the amount field spans its width; the plan cards are centered; what appears fades in, and moving between steps fades the old one out and the new one in. The popup also fades out when it closes, and the installments of a loan unfold and fold away. The user approved the result. The loans table shows the plan's name, taken from the active plans; a retired plan shows its code.
+
+- 2026-12-21: checked against the local backend's API description and source. A `CREDIT_DECLINED` refusal has `reasons[]` (code, params, message), and its `detail` already says every reason, so the app shows `detail`.
