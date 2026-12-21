@@ -4,6 +4,15 @@ import { afterAll, afterEach, beforeAll, vi } from 'vitest'
 import { resetPlans } from '../mocks/handlers/paymentPlans'
 import { server } from '../mocks/server'
 
+// jsdom has the dialog element but not the methods that open and close it.
+HTMLDialogElement.prototype.showModal = function () {
+  this.open = true
+}
+HTMLDialogElement.prototype.close = function () {
+  this.open = false
+  this.dispatchEvent(new Event('close'))
+}
+
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' })
 })

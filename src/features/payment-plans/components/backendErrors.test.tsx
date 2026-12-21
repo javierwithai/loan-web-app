@@ -34,7 +34,11 @@ const fieldLabels = {
   maxAmount: 'Maximum purchase (USD)',
 } as const
 
+const openForm = (user: ReturnType<typeof userEvent.setup>) =>
+  user.click(screen.getByRole('button', { name: 'New plan' }))
+
 async function fillForm(user: User, code = 'PAY_IN_2') {
+  await openForm(user)
   await user.type(screen.getByLabelText(fieldLabels.code), code)
   await user.type(screen.getByLabelText(fieldLabels.name), 'Pay in 2')
   await user.type(screen.getByLabelText(fieldLabels.installments), '2')
@@ -250,6 +254,7 @@ describe('errors when creating a plan', () => {
     await submit(user)
 
     const alert = await screen.findByRole('alert')
+    expect(screen.getByRole('dialog')).toContainElement(alert)
     expect(alert).toHaveTextContent(text)
     expect(alert).not.toHaveTextContent('Requesting-User-Id')
     expect(alert).not.toHaveTextContent('<body>')

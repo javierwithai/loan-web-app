@@ -1,0 +1,21 @@
+/* No `display` here: it would show the dialog while it is closed. */
+.popup {
+  box-sizing: border-box;
+  width: min(35rem, calc(100% - 2 * var(--space-3)));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: var(--space-4);
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+.popup::backdrop {
+  background: var(--color-backdrop);
+}
+
+.heading {
+  display: flex;
+  gap: var(--space-3);
+  justify-content: space-between;
+  align-items: start;
+}

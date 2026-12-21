@@ -20,7 +20,11 @@ async function setup() {
 
 const listedCodes = () => screen.queryAllByRole('rowheader').map((cell) => cell.textContent)
 
+const openForm = (user: ReturnType<typeof userEvent.setup>) =>
+  user.click(screen.getByRole('button', { name: 'New plan' }))
+
 async function fillForm(user: ReturnType<typeof userEvent.setup>, code = 'PAY_IN_2') {
+  await openForm(user)
   await user.type(screen.getByLabelText(/^Code/), code)
   await user.type(screen.getByLabelText('Name shown to customers'), 'Pay in 2')
   await user.type(screen.getByLabelText('Installments'), '2')
@@ -156,7 +160,7 @@ describe('retiring a plan', () => {
 })
 
 describe('creating a plan', () => {
-  it('creates the plan, clears the form and lists it', async () => {
+  it('creates the plan, closes the popup, clears the form and lists it', async () => {
     const user = await setup()
     await fillForm(user)
 
@@ -164,11 +168,34 @@ describe('creating a plan', () => {
 
     expect(await screen.findByText('PAY_IN_2 was created.')).toBeInTheDocument()
     expect(await screen.findByRole('row', { name: /PAY_IN_2/ })).toHaveTextContent('12.50%')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(screen.getByLabelText(/^Code/)).toHaveValue('')
+  })
+
+  it('shows only the table until "New plan" is used', async () => {
+    const user = await setup()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Create plan' })).not.toBeInTheDocument()
+
+    await openForm(user)
+
+    expect(screen.getByRole('dialog', { name: 'New plan' })).toBeInTheDocument()
+  })
+
+  it('keeps what was typed when the popup is closed and opened again', async () => {
+    const user = await setup()
+    await fillForm(user)
+
+    await user.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await openForm(user)
+
+    expect(screen.getByLabelText(/^Code/)).toHaveValue('PAY_IN_2')
   })
 
   it('sends the form as it is, even empty, and shows what the backend says', async () => {
     const user = await setup()
+    await openForm(user)
 
     await submit(user)
 

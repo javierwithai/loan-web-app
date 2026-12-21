@@ -1,6 +1,6 @@
 # LOAN_WEB_APP_11: Operator screen
 
-Status: Draft
+Status: Done
 Created: 2026-12-21
 
 ## Backend spec
@@ -40,12 +40,12 @@ Skeleton (4): "(4) customer panel" with the popup on top, showing three circles 
 
 ## Acceptance criteria
 
-- [ ] The operator panel shows only the plans table (with the filter and retire action it has today).
-- [ ] A "New plan" button sits at the top right corner of the table.
-- [ ] It opens a popup with the create-plan form, which works as it does today, with the backend's messages shown as sent.
-- [ ] On success the popup closes and the table shows the new plan. On error the popup stays open.
-- [ ] The popup is an accessible dialog and is a shared component, so ticket 13 can use it.
-- [ ] Same theme as the rest of the app.
+- [x] The operator panel shows only the plans table (with the filter and retire action it has today).
+- [x] A "New plan" button sits at the top right corner of the table.
+- [x] It opens a popup with the create-plan form, which works as it does today, with the backend's messages shown as sent.
+- [x] On success the popup closes and the table shows the new plan. On error the popup stays open.
+- [x] The popup is an accessible dialog and is a shared component, so ticket 13 can use it.
+- [x] Same theme as the rest of the app.
 
 ## Out of scope
 

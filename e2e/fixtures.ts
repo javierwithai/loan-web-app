@@ -74,7 +74,13 @@ export async function openPanel(page: Page) {
   await expect(page.getByRole('table')).toBeVisible()
 }
 
+export const openPlanForm = (page: Page) => page.getByRole('button', { name: 'New plan' }).click()
+
+/** Opens the popup, unless it is open already, and fills the form. */
 export async function fillPlan(page: Page, values: Partial<Record<string, string>> = {}) {
+  if (!(await page.getByRole('dialog').isVisible())) {
+    await openPlanForm(page)
+  }
   const plan = {
     Code: 'PAY_IN_2',
     'Name shown to customers': 'Pay in 2',
