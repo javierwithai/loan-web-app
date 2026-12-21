@@ -1,6 +1,6 @@
 # LOAN_WEB_APP_10: Public screen
 
-Status: In QA
+Status: Done
 Created: 2026-12-21
 
 ## Backend spec

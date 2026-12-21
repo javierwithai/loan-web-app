@@ -14,7 +14,7 @@ Data: mocked
 | security (no findings) | pass |
 | sonar (nothing detected) | pass: gate passed, 0 issues, 0 hotspots |
 | test:e2e Chrome only (`test:e2e:chrome`) | pass: 65 tests |
-| test:e2e in every setup | not run: waits for the user's go-ahead |
+| test:e2e in every setup | pass: 449 tests, 2026-12-21 |
 
 ## Manual checks
 
