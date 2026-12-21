@@ -81,7 +81,8 @@ export const openPlanForm = (page: Page) => page.getByRole('button', { name: 'Ne
 
 /** Opens the popup, unless it is open already, and fills the form. */
 export async function fillPlan(page: Page, values: Partial<Record<string, string>> = {}) {
-  if (!(await page.getByRole('dialog').isVisible())) {
+  // By name: another popup may still be fading out.
+  if (!(await page.getByRole('dialog', { name: 'New plan' }).isVisible())) {
     await openPlanForm(page)
   }
   const plan = {

@@ -4,11 +4,10 @@ import type { PaymentPlan } from '../api/types'
 import type { PlansState } from '../hooks/usePlans'
 import { formatApr, formatCents, FREQUENCY_LABELS } from '../../../shared/format'
 import styles from './PlanList.module.css'
-import { RetireButton } from './RetireButton'
 
 interface Props extends Readonly<PlansState> {
   readonly filtered: boolean
-  readonly onRetire: (plan: PaymentPlan) => Promise<void>
+  readonly onRetire: (plan: PaymentPlan) => void
 }
 
 export function PlanList({ loading, plans, error, filtered, onRetire }: Props) {
@@ -40,9 +39,7 @@ export function PlanList({ loading, plans, error, filtered, onRetire }: Props) {
             <th scope="col">Amounts</th>
             <th scope="col">Status</th>
             <th scope="col">Created (UTC)</th>
-            <th scope="col" className={styles.actions}>
-              Actions
-            </th>
+            <th scope="col">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -60,9 +57,19 @@ export function PlanList({ loading, plans, error, filtered, onRetire }: Props) {
                 <StatusBadge active={plan.status === 'ACTIVE'} />
               </td>
               <td data-label="Created (UTC)" className={styles.createdDate}>{plan.createdAt.slice(0, 10)}</td>
-              <td className={styles.actions}>
+              <td>
                 {plan.status === 'ACTIVE' && (
-                  <RetireButton code={plan.code} onConfirm={() => onRetire(plan)} />
+                  <button
+                    type="button"
+                    aria-label={`Retire ${plan.code}`}
+                    onClick={(event) => {
+                      // Safari does not focus a clicked button, and the popup gives the focus back to what had it.
+                      event.currentTarget.focus()
+                      onRetire(plan)
+                    }}
+                  >
+                    Retire
+                  </button>
                 )}
               </td>
             </tr>

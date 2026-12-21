@@ -27,7 +27,7 @@ Run the app and verify, using mocks or the QA environment:
 
 Playwright tests in `e2e/` run in two steps:
 
-1. **While the ticket is being worked on, in Chrome only:** `npm run test:e2e:chrome`. When the work is ready, run it, record the result and **ask the user to do the QA**. Do not run the other setups yet.
+1. **In Chrome only:** `npm run test:e2e:chrome`. When the work is ready, **ask the user to check it** and run no tests. Run this only when they say to run tests, and record the result. Do not run the other setups yet.
 2. **When the user says everything is ready, in every setup:** `npm run verify:close` (`verify`, then `test:e2e`). Only the user starts this step.
 
 A ticket is never `Done`, and never merged into `main`, until `verify:close` has passed in every setup. Chrome alone is not enough.

@@ -20,8 +20,9 @@ async function askToRetire(page: Page) {
 
 const confirm = (page: Page) => page.getByRole('button', { name: 'Yes, retire' }).click()
 
-test('asks first, and cancelling changes nothing', async ({ page }) => {
+test('asks first in a popup, and cancelling changes nothing', async ({ page }) => {
   await askToRetire(page)
+  await expect(page.getByRole('dialog', { name: 'Retire PAY_IN_4?' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Cancel' })).toBeFocused()
 
   await page.getByRole('button', { name: 'Cancel' }).click()
@@ -90,16 +91,25 @@ test('keeps the plan after a network failure', async ({ page }) => {
   await expect(listedCodes(page)).toHaveCount(4)
 })
 
-test('keeps every column in place while asking for confirmation', { tag: '@wide' }, async ({ page }) => {
-  await openPanel(page)
-  const widths = () =>
-    page
-      .getByRole('columnheader')
-      .evaluateAll((headers) => headers.map((header) => Math.round(header.clientWidth)))
-  const before = await widths()
+test('shows the confirmation centred, leaving the screen around it, and closes on Escape', async ({ page }) => {
+  await askToRetire(page)
 
-  await page.getByRole('button', { name: 'Retire PAY_IN_4' }).click()
-  await expect(page.getByRole('button', { name: 'Yes, retire' })).toBeVisible()
+  const screenSize = page.viewportSize()!
+  const offCentre = async () => {
+    const { x, y, width, height } = (await page.getByRole('dialog').boundingBox())!
+    return Math.max(
+      Math.abs(x + width / 2 - screenSize.width / 2),
+      Math.abs(y + height / 2 - screenSize.height / 2),
+    )
+  }
+  // It slides into place as it fades in.
+  await expect.poll(offCentre).toBeLessThan(2)
+  const box = (await page.getByRole('dialog').boundingBox())!
+  expect(box.width).toBeLessThan(screenSize.width)
+  expect(box.height).toBeLessThan(screenSize.height / 2)
 
-  expect(await widths()).toEqual(before)
+  await page.keyboard.press('Escape')
+
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Retire PAY_IN_4' })).toBeFocused()
 })
