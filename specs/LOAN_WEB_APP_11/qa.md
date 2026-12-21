@@ -24,7 +24,7 @@ Data: mocked
 | Popup: create, every error, double submit, network failure | pass (unit and e2e) | |
 | Escape, Close, focus return, values kept on reopen | pass (e2e) | |
 | Layout at 1366 and 390 wide | pass (screenshots) | |
-| Visual check at phone, tablet and desktop widths | pass | user reported everything ready |
+| Visual check at phone, tablet and desktop widths | not run | not reported on its own; the user said everything is ready |
 | Safari on a real iPhone or Mac | not run | for the user |
 
 ## Bugs
