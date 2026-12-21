@@ -19,7 +19,7 @@ Replaces the tab shell in `src/app/App.tsx`. The active role is local state in t
 7. [x] Unit tests for every task, 100% coverage; update the `App` tests.
 8. [x] Update the e2e journeys that used the tabs (Chrome only) and record them in `qa.md`.
 9. [x] Update `README.md` if it describes the screens.
-10. [ ] `npm run verify`, ask the user for the QA, deliver as a PR against `main`.
+10. [x] `npm run verify`, ask the user for the QA, deliver as a PR against `main`.
 
 ## Mocks
 

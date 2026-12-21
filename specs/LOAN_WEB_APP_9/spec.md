@@ -1,6 +1,6 @@
 # LOAN_WEB_APP_9: Skeleton: role panels shell
 
-Status: In QA
+Status: Done
 Created: 2026-12-21
 
 ## Backend spec

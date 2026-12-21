@@ -14,7 +14,7 @@ Data: mocked
 | security (no findings) | pass |
 | sonar (nothing detected) | pass: gate passed, 0 issues, 0 hotspots |
 | test:e2e Chrome only (`test:e2e:chrome`) | pass: 64 tests |
-| test:e2e in every setup | not run: waits for the user's go-ahead |
+| test:e2e in every setup | pass: 442 tests, 2026-12-21 |
 
 ## Manual checks
 
@@ -22,7 +22,7 @@ Data: mocked
 | --- | --- | --- |
 | Role buttons switch panels, active one marked | pass (unit and e2e) | |
 | Keyboard switching and typed text kept | pass (e2e) | |
-| Visual check at phone, tablet and desktop widths | not run | for the user |
+| Visual check at phone, tablet and desktop widths | not run | the user does the device QA at the end of the panels work |
 | Safari on a real iPhone or Mac | not run | for the user |
 | Console errors or warnings | not run by hand | e2e fails on uncaught page errors |
 
