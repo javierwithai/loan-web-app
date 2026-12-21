@@ -19,3 +19,74 @@
   justify-content: space-between;
   align-items: start;
 }
+
+.full {
+  width: calc(100% - 2 * var(--space-3));
+  max-width: none;
+  height: calc(100dvh - 2 * var(--space-3));
+  max-height: none;
+}
+
+.full[open],
+.full :is([role='alert'], [role='status']) {
+  animation: appear var(--duration-enter) ease-out;
+}
+
+.full::backdrop {
+  animation: fade-in var(--duration-enter) ease-out;
+}
+
+/* Not `inert`: the focus has to be inside for the browser to give it back when the popup closes. */
+.full.closing[open] {
+  pointer-events: none;
+  animation: disappear var(--duration-leave) ease-in forwards;
+}
+
+.full.closing::backdrop {
+  animation: fade-out var(--duration-leave) ease-in forwards;
+}
+
+@keyframes disappear {
+  to {
+    opacity: 0;
+    transform: translateY(var(--space-3));
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-3));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .full {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .full[open],
+  .full :is([role='alert'], [role='status']) {
+    animation: none;
+  }
+
+  /* Not `none`: the end of the animation is what closes the popup. */
+  .full.closing[open],
+  .full.closing::backdrop {
+    animation-duration: 1ms;
+  }
+}

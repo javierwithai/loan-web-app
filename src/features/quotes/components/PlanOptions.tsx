@@ -13,9 +13,11 @@ interface Props {
   /** The plan a quote was asked for, if any, and how that is going. The answer shows above its button. */
   readonly quoting?: { readonly code: string; readonly loading: boolean; readonly error?: string }
   readonly onSelect: (plan: PaymentPlan) => void
+  /** Puts the cards in the middle of the room there is. */
+  readonly centered?: boolean
 }
 
-export function PlanOptions({ loading, plans, quoting, onSelect }: Props) {
+export function PlanOptions({ loading, plans, quoting, onSelect, centered = false }: Props) {
   if (loading || !plans) {
     return <p role="status">Loading options…</p>
   }
@@ -34,7 +36,7 @@ export function PlanOptions({ loading, plans, quoting, onSelect }: Props) {
       <Message tone="info" role="status">
         Only valid payment plans for the purchase amount are shown
       </Message>
-      <ul className={styles.grid}>
+      <ul className={centered ? `${styles.grid} ${styles.centered}` : styles.grid}>
         {plans.map((plan) => (
           <li key={plan.id}>
             <OptionCard

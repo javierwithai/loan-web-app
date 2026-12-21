@@ -2,7 +2,7 @@ import { test as base, expect, type Page } from '@playwright/test'
 import { getResponse } from 'msw'
 import { examplePlans } from '../src/mocks/fixtures/paymentPlans'
 import { fieldProblems, problems, validationFailed, type Problem } from '../src/mocks/fixtures/problems'
-import { createCustomerHandlers } from '../src/mocks/handlers/customer'
+import { createCustomerHandlers, resetLoans } from '../src/mocks/handlers/customer'
 import { createPaymentPlanHandlers, resetPlans } from '../src/mocks/handlers/paymentPlans'
 import { createQuoteHandlers } from '../src/mocks/handlers/quotes'
 
@@ -52,6 +52,7 @@ export const test = base.extend<{ mockApi: void }>({
   mockApi: [
     async ({ page, baseURL }, use) => {
       resetPlans()
+      resetLoans()
       await serveMockApi(page, baseURL!)
       const crashes: Error[] = []
       page.on('pageerror', (error) => crashes.push(error))

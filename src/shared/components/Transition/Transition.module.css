@@ -1,0 +1,29 @@
+.entering {
+  animation: enter var(--duration-enter) ease-out;
+}
+
+.leaving {
+  animation: leave var(--duration-leave) ease-in forwards;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-3));
+  }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--space-3)));
+  }
+}
+
+/* Not `none`: the end of the animation is what brings in the new content. */
+@media (prefers-reduced-motion: reduce) {
+  .entering,
+  .leaving {
+    animation-duration: 1ms;
+  }
+}

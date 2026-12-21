@@ -17,6 +17,8 @@ export interface Problem {
   /** Only `AMOUNT_NOT_ALLOWED_FOR_PLAN` has it. The app shows `detail` and does not use it. */
   params?: Record<string, unknown>
   errors?: FieldProblem[]
+  /** Only `CREDIT_DECLINED` has them. `detail` already says every one. */
+  reasons?: { code: string; params: Record<string, unknown>; message: string }[]
 }
 
 export function validationFailed(...errors: FieldProblem[]): Problem {
@@ -193,6 +195,25 @@ export const problems = {
     title: 'Unprocessable Content',
     code: 'AMOUNT_TOO_SMALL_FOR_PLAN',
     detail: 'The purchase is too small to split with this plan.',
+  },
+  merchantNotFound: {
+    status: 404,
+    title: 'Not Found',
+    code: 'MERCHANT_NOT_FOUND',
+    detail: 'We could not find that merchant.',
+  },
+  operationAlreadyPerformed: {
+    status: 409,
+    title: 'Conflict',
+    code: 'OPERATION_ALREADY_PERFORMED',
+    detail: 'The operation has already been performed.',
+  },
+  creditDeclined: {
+    status: 422,
+    title: 'Unprocessable Content',
+    code: 'CREDIT_DECLINED',
+    detail: 'The loan was not approved. You have an installment that is overdue.',
+    reasons: [{ code: 'HAS_OVERDUE_INSTALLMENT', params: {}, message: 'You have an installment that is overdue.' }],
   },
   internalError: {
     status: 500,

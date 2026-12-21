@@ -34,6 +34,10 @@
   --space-4: 1.5rem;
   --space-5: 2rem;
 
+  /* What goes away does it sooner than what comes in. */
+  --duration-leave: 0.45s;
+  --duration-enter: 0.9s;
+
   --radius-card: 24px;
   --radius-control: 12px;
   --radius-pill: 96px;

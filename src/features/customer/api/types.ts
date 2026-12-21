@@ -37,3 +37,24 @@ export interface Loan {
   totalToPay: number
   createdAt: string
 }
+
+export interface CreditDecision {
+  userId: number
+  /** In cents. */
+  amount: number
+  result: 'APPROVED' | 'DECLINED'
+  reasons: {
+    code: string
+    params?: Record<string, unknown>
+    /** A sentence to show as it is. */
+    message: string
+  }[]
+}
+
+export interface CreateLoanRequest {
+  /** A number, or the configured text if it cannot be converted. */
+  merchantId: number | string
+  /** Cents, as text. */
+  amount: string
+  plan: string
+}

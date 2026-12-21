@@ -9,9 +9,11 @@ interface Props {
   readonly quote: Quote
   /** What the plan is called for people. The quote only has its code. */
   readonly planName: string
+  /** Off where only the summary of the quote is wanted. */
+  readonly withSchedule?: boolean
 }
 
-export function QuoteResult({ quote, planName }: Props) {
+export function QuoteResult({ quote, planName, withSchedule = true }: Props) {
   return (
     <>
       <Facts>
@@ -51,29 +53,31 @@ export function QuoteResult({ quote, planName }: Props) {
           {notice.message}
         </Message>
       ))}
-      <DataTable>
-        <caption>Payment schedule</caption>
-        <thead>
-          <tr>
-            <th scope="col">Payment</th>
-            <th scope="col">Due date</th>
-            <th scope="col">Principal</th>
-            <th scope="col">Interest</th>
-            <th scope="col">Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          {quote.installments.map((installment) => (
-            <tr key={installment.number}>
-              <th scope="row">{installment.number}</th>
-              <td data-label="Due date">{formatDate(installment.dueDate)}</td>
-              <td data-label="Principal">{formatCents(installment.principal)}</td>
-              <td data-label="Interest">{formatCents(installment.interest)}</td>
-              <td data-label="Total" className={styles.total}>{formatCents(installment.total)}</td>
+      {withSchedule && (
+        <DataTable>
+          <caption>Payment schedule</caption>
+          <thead>
+            <tr>
+              <th scope="col">Payment</th>
+              <th scope="col">Due date</th>
+              <th scope="col">Principal</th>
+              <th scope="col">Interest</th>
+              <th scope="col">Total</th>
             </tr>
-          ))}
-        </tbody>
-      </DataTable>
+          </thead>
+          <tbody>
+            {quote.installments.map((installment) => (
+              <tr key={installment.number}>
+                <th scope="row">{installment.number}</th>
+                <td data-label="Due date">{formatDate(installment.dueDate)}</td>
+                <td data-label="Principal">{formatCents(installment.principal)}</td>
+                <td data-label="Interest">{formatCents(installment.interest)}</td>
+                <td data-label="Total" className={styles.total}>{formatCents(installment.total)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </DataTable>
+      )}
     </>
   )
 }

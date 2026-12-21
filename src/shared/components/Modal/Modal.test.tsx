@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { animations, endAnimation } from '../../../test/animations'
 import { Modal } from './Modal'
 
 // Escape, the focus trap and focus return are the browser's own; the end-to-end tests check them.
@@ -52,5 +53,47 @@ describe('Modal', () => {
     rerender(popup(true))
 
     expect(screen.getByLabelText('Name')).toHaveValue('abc')
+  })
+
+  const full = (open: boolean, text: string, onClose = () => {}) => (
+    <Modal title="Big thing" full open={open} onClose={onClose}>
+      <p>{text}</p>
+    </Modal>
+  )
+
+  it('stays while it fades out, as it was, and then closes', () => {
+    animations.held = true
+    const { rerender } = render(full(true, 'Before'))
+    const dialog = screen.getByRole('dialog')
+
+    // The end of fading in closes nothing.
+    act(() => endAnimation(dialog))
+    rerender(full(false, 'After'))
+    // Neither does the end of an animation of what is inside.
+    act(() => endAnimation(screen.getByText('Before')))
+
+    expect(dialog).toHaveAttribute('open')
+    expect(dialog).toHaveTextContent('Before')
+
+    act(() => endAnimation(dialog))
+
+    expect(dialog).not.toHaveAttribute('open')
+    expect(dialog).toHaveTextContent('After')
+  })
+
+  it('asks to close on Escape instead of closing at once', () => {
+    const onClose = vi.fn()
+    render(full(true, 'Text', onClose))
+
+    const allowed = fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }))
+
+    expect(allowed).toBe(false)
+    expect(onClose).toHaveBeenCalled()
+  })
+
+  it('leaves Escape to the browser when it is not full', () => {
+    render(popup(true))
+
+    expect(fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }))).toBe(true)
   })
 })

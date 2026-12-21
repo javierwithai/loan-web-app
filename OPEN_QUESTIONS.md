@@ -30,3 +30,6 @@ Unanswered questions that affect the app. When one is answered, move it to "Answ
 | 15 | Check the amount with the credit decision in step 1? | Yes. When the amount is entered, the credit decision is asked; a decline is shown in that step and does not let the user continue. | 2026-12-21 |
 
 | 11 | Who is "the customer", given there is no endpoint that lists users? | Config values read at startup: customer user id 1000 (created on the server), operator user id 1, merchant id 1. All exist on the server. | 2026-12-21 |
+| 17 | Where does the summary of step 3 of the new loan popup come from? | The quote of the chosen plan (`GET /v1/quotes`). | 2026-12-21 |
+| 18 | Is the start date of a new loan left out? | Yes, the backend uses today. | 2026-12-21 |
+| 19 | How does the loans table show the plan's name, when a loan only has its code? | With the active plans list; a retired plan shows its code. Decided by the user. | 2026-12-21 |
