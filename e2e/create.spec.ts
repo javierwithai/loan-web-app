@@ -57,7 +57,7 @@ test('sends an empty form and shows every sentence the backend has for it', asyn
     ['Minimum purchase (USD)', 'Enter the minimum purchase.'],
     ['Maximum purchase (USD)', 'Enter the maximum purchase.'],
   ]) {
-    await expect(page.getByLabel(label)).toHaveAccessibleDescription(sentence)
+    await expect(page.getByRole('textbox', { name: label })).toHaveAccessibleDescription(sentence)
   }
   await expect(page.getByRole('alert')).toHaveCount(0)
 })
@@ -80,7 +80,7 @@ for (const [label, field, value, problem] of [
     await createButton(page).click()
 
     expect((await sent).postDataJSON()).toHaveProperty(field, value)
-    await expect(page.getByLabel(label)).toHaveAccessibleDescription(problem.message)
+    await expect(page.getByRole('textbox', { name: label })).toHaveAccessibleDescription(problem.message)
   })
 }
 

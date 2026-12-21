@@ -1,15 +1,16 @@
 # loan-web-app
 
-An operator panel for payment plans: the options a customer can choose to split a purchase. Built with React, TypeScript and Vite.
+Panels for payment plans, the options a customer can choose to split a purchase, and for the customer's loans. Built with React, TypeScript and Vite.
 
 ## What it does
 
-An operator can:
+The app can:
 
 - List the payment plans, include retired ones and filter by purchase amount.
 - Create a plan: the "New plan" button at the top right of the table opens the form in a popup, which closes when the plan is created.
 - Retire a plan. Plans are never edited or deleted.
-- Get a quote: enter a purchase amount and optionally a start date, see the payment plans the backend offers as cards, select one and see the payment schedule the backend calculates. The app has three panels, public, customer and operator, chosen with the buttons in the header. It opens on the public panel: a welcome, a short "how it works", the quote screen as "Try it" and a "Go to customer section" button (placeholder copy, OPEN_QUESTIONS.md #14); the plans are in the operator panel; the customer panel is still empty (LOAN_WEB_APP_12).
+- Get a quote: enter a purchase amount and optionally a start date, see the payment plans the backend offers as cards, select one and see the payment schedule the backend calculates. The app has three panels, public, customer and operator, chosen with the buttons in the header. It opens on the public panel: a welcome, a short "how it works", the quote screen as "Try it" and a "Go to customer section" button (placeholder copy, OPEN_QUESTIONS.md #14); the plans are in the operator panel.
+- See a customer's panel: a welcome with their name and information, and their loans, newest first. The "Show" button of a loan shows its installments and whether each is paid. Taking a new loan comes in LOAN_WEB_APP_13.
 
 ## Quick start
 
@@ -28,6 +29,7 @@ Open the address it prints. By default the data is mocked, so no backend is need
 - **Only reading has been tried against a real backend.** Creating and retiring plans, and quotes, have only run against mocks. The API is described in `specs/LOAN_WEB_APP_3/spec.md` and, with the backend running, at `http://localhost:8080/loan-app/swagger-ui/index.html`.
 - **Quotes are calculated by the backend** (`specs/LOAN_WEB_APP_8/spec.md`). The app converts dollars to cents and formats the answer; the mock does not calculate, it answers the spec's example and a fixed quote.
 - **There is no login screen.** Sign-in is a cookie holding a token, and a gateway turns it into the operator header. Locally the app sends operator 1 itself.
+- **Which customer is shown** comes from `VITE_CUSTOMER_USER_ID` (1000). Locally the app also sends it as `Requesting-User-Id`; when deployed the gateway sets that header, so the real source of the id is still to be settled (OPEN_QUESTIONS.md #16).
 - **QA, staging and production URLs are placeholders** (`*.invalid`).
 - **Check [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md)** before going live, in particular CSRF protection.
 - **Money is in US dollars.** The API uses cents, and basis points for interest rates.

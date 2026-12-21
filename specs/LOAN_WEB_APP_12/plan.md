@@ -13,17 +13,17 @@ New feature `src/features/customer/` with `api/`, `components/`, `hooks/`, `inde
 
 ## Tasks
 
-1. [ ] Ticket branch `LOAN_WEB_APP_12-customer-screen` from `main`, after ticket 9 is merged.
-2. [ ] Add `VITE_CUSTOMER_USER_ID=1000` to `src/config/env.ts` (fails fast if missing), `.env`, `.env.example` and `docs/environments.md`. Customer requests use it in the path and send it as `Requesting-User-Id` (development and test, as the operator id does today).
-3. [ ] API types and request functions: user and loans.
-4. [ ] MSW handlers and fixtures from the spec, typed with the app types.
-5. [ ] Welcome with the customer's name and the rest of the info.
-6. [ ] Loan list: table with data labels for narrow screens, info only.
-7. [ ] Installments of a loan on click (keyboard accessible, `aria-expanded`), each with its state text: "Paid", "Not paid", nothing for `null`. The texts live in one module.
-8. [ ] Loading, empty (no loans), error and success states for each request; stale requests ignored.
-9. [ ] Unit tests for every task and every error response (400, 403, 404), 100% coverage.
-10. [ ] e2e journeys (Chrome only), errors forced with `page.route`. Record in `qa.md`.
-11. [ ] Update `README.md`, `npm run verify`, ask the user for the QA, deliver as a PR.
+1. [x] Ticket branch `LOAN_WEB_APP_12-customer-screen` from `main`, after ticket 9 is merged.
+2. [x] Add `VITE_CUSTOMER_USER_ID=1000` to `src/config/env.ts` (fails fast if missing), `.env`, `.env.example` and `docs/environments.md`. Customer requests use it in the path and send it as `Requesting-User-Id` (development and test, as the operator id does today).
+3. [x] API types and request functions: user and loans.
+4. [x] MSW handlers and fixtures from the spec, typed with the app types.
+5. [x] Welcome with the customer's name and the rest of the info.
+6. [x] Loan list: table with data labels for narrow screens, info only.
+7. [x] Installments of a loan on click (keyboard accessible, `aria-expanded`), each with its state text: "Paid", "Not paid", nothing for `null`. The texts live in one module.
+8. [x] Loading, empty (no loans), error and success states for each request; stale requests ignored.
+9. [x] Unit tests for every task and every error response (400, 403, 404), 100% coverage.
+10. [x] e2e journeys (Chrome only), errors forced with `page.route`. Record in `qa.md`.
+11. [x] Update `README.md`, `npm run verify`, ask the user for the QA, deliver as a PR.
 
 ## Mocks
 

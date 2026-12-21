@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { env } from '../config/env'
+import { CustomerPage } from '../features/customer'
 import { PaymentPlansPage } from '../features/payment-plans'
 import { PublicPanel } from '../features/public'
 import { NavButtons } from '../shared/components/NavButtons/NavButtons'
@@ -12,10 +13,10 @@ interface Role {
   readonly content: (show: (id: string) => void) => ReactNode
 }
 
-// The first role is the one shown when the app opens. The customer panel is filled in a later ticket.
+// The first role is the one shown when the app opens.
 const ROLES: readonly Role[] = [
   { id: 'public', label: 'Public', content: (show) => <PublicPanel onGoToCustomer={() => show('customer')} /> },
-  { id: 'customer', label: 'Customer', content: () => <p>The customer section is coming soon.</p> },
+  { id: 'customer', label: 'Customer', content: () => <CustomerPage /> },
   { id: 'operator', label: 'Operator', content: () => <PaymentPlansPage /> },
 ]
 

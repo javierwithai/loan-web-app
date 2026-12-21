@@ -1,0 +1,39 @@
+export interface User {
+  id: number
+  firstName: string
+  lastName: string
+  age: number
+  email: string
+  /** In cents. */
+  creditLimit: number
+  /** When the user was registered, in UTC. */
+  createdAt: string
+}
+
+export interface LoanInstallment {
+  number: number
+  dueDate: string
+  principal: number
+  interest: number
+  total: number
+  /** Null or left out while it is not paid and not due. */
+  state?: 'PAID' | 'NOT_PAID' | null
+}
+
+export interface Loan {
+  id: number
+  userId: number
+  merchantId: number
+  /** In cents. */
+  amount: number
+  startDate: string
+  /** The code of the plan. */
+  plan: string
+  frequency: 'BIWEEKLY' | 'MONTHLY'
+  aprBasisPoints: number
+  status: 'ACTIVE'
+  installments: LoanInstallment[]
+  totalInterest: number
+  totalToPay: number
+  createdAt: string
+}

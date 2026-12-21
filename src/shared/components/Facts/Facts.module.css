@@ -1,0 +1,22 @@
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+}
+
+/* Wide: five columns share the width evenly, so that two lists one under the other line up. */
+@media (min-width: 60rem) {
+  .summary {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+.summary dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.summary dd {
+  margin: 0;
+}

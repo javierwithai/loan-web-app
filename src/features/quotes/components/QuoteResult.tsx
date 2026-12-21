@@ -1,4 +1,5 @@
 import { DataTable } from '../../../shared/components/DataTable/DataTable'
+import { Facts } from '../../../shared/components/Facts/Facts'
 import { Message } from '../../../shared/components/Message/Message'
 import { formatApr, formatCents, formatDate, FREQUENCY_LABELS } from '../../../shared/format'
 import type { Quote } from '../api/types'
@@ -13,7 +14,7 @@ interface Props {
 export function QuoteResult({ quote, planName }: Props) {
   return (
     <>
-      <dl className={styles.summary}>
+      <Facts>
         <div>
           <dt>Purchase</dt>
           <dd>{formatCents(quote.amount)}</dd>
@@ -34,8 +35,8 @@ export function QuoteResult({ quote, planName }: Props) {
           <dt>Start date</dt>
           <dd>{formatDate(quote.startDate)}</dd>
         </div>
-      </dl>
-      <dl className={`${styles.summary} ${styles.totals}`}>
+      </Facts>
+      <Facts className={styles.totals}>
         <div>
           <dt>Total to pay</dt>
           <dd className={`${styles.total} ${styles.grandTotal}`}>{formatCents(quote.totalToPay)}</dd>
@@ -44,7 +45,7 @@ export function QuoteResult({ quote, planName }: Props) {
           <dt>Total interest</dt>
           <dd className={styles.total}>{formatCents(quote.totalInterest)}</dd>
         </div>
-      </dl>
+      </Facts>
       {quote.notices.map((notice) => (
         <Message key={notice.code} tone="info" role="status">
           {notice.message}

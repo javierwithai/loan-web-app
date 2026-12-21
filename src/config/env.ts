@@ -8,6 +8,10 @@ export interface Env {
   enableMocks: boolean
   /** Stands in for the gateway, which sets the operator header when deployed. */
   devOperatorId?: string
+  /** The customer whose panel is shown, until the real source of that id is known. */
+  customerUserId: string
+  /** Stands in for the gateway on the customer's requests, in development and test only. */
+  devCustomerId?: string
 }
 
 function required(source: Record<string, unknown>, name: string): string {
@@ -34,11 +38,16 @@ export function parseEnv(source: Record<string, unknown>): Env {
   }
 
   const apiBaseUrl = required(source, 'VITE_API_BASE_URL')
-  const env: Env = { appEnv, apiBaseUrl, enableMocks }
+  const customerUserId = required(source, 'VITE_CUSTOMER_USER_ID')
+  const env: Env = { appEnv, apiBaseUrl, enableMocks, customerUserId }
+  const local = appEnv === 'development' || appEnv === 'test'
+  if (local) {
+    env.devCustomerId = customerUserId
+  }
 
   const devOperatorId = source.VITE_DEV_OPERATOR_ID
   if (typeof devOperatorId === 'string' && devOperatorId !== '') {
-    if (appEnv !== 'development' && appEnv !== 'test') {
+    if (!local) {
       throw new Error(`VITE_DEV_OPERATOR_ID must not be set in ${appEnv}`)
     }
     env.devOperatorId = devOperatorId
