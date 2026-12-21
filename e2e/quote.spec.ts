@@ -263,15 +263,16 @@ test('tells the user when the server cannot be reached for the quote', async ({ 
   await expect(page.getByRole('alert')).toContainText('Could not reach the server.')
 })
 
-test('switches tabs with the keyboard and keeps what was typed', async ({ page }) => {
+test('switches panels with the keyboard and keeps what was typed', async ({ page }) => {
   await openQuote(page)
   await page.getByLabel(amount).fill('42')
 
-  await page.getByRole('tab', { name: 'Quote' }).focus()
-  await page.keyboard.press('ArrowLeft')
-  await expect(page.getByRole('tab', { name: 'Plans' })).toBeFocused()
+  await page.getByRole('button', { name: 'Operator' }).focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { level: 1, name: 'Operator panel' })).toBeVisible()
   await expect(page.getByRole('table')).toBeVisible()
-  await page.keyboard.press('ArrowRight')
+  await page.getByRole('button', { name: 'Public' }).focus()
+  await page.keyboard.press('Enter')
 
   await expect(page.getByLabel(amount)).toHaveValue('42')
 })

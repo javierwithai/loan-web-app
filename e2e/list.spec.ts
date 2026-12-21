@@ -3,6 +3,7 @@ import {
   expect,
   fieldProblems,
   fulfillProblem,
+  goToOperator,
   listedCodes,
   openPanel,
   PLANS_URL,
@@ -42,7 +43,7 @@ test('sends the sign-in cookie and no operator header for public data', async ({
 test('says when there are no plans', async ({ page }) => {
   resetPlans([])
 
-  await page.goto('/')
+  await goToOperator(page)
 
   await expect(page.getByText('There are no plans yet.')).toBeVisible()
 })
@@ -52,7 +53,7 @@ test('shows that plans are loading', async ({ page }) => {
     // Never answered.
   })
 
-  await page.goto('/')
+  await goToOperator(page)
 
   await expect(page.getByText('Loading plans…')).toBeVisible()
 })
@@ -70,7 +71,7 @@ for (const [name, answer, message] of [
   test(`explains a failed load: ${name}`, async ({ page }) => {
     await page.route(PLANS_URL, (route) => route.fulfill(answer))
 
-    await page.goto('/')
+    await goToOperator(page)
 
     await expect(page.getByRole('alert')).toHaveText(message)
   })
@@ -79,7 +80,7 @@ for (const [name, answer, message] of [
 test('explains a network failure', async ({ page }) => {
   await page.route(PLANS_URL, (route) => route.abort())
 
-  await page.goto('/')
+  await goToOperator(page)
 
   await expect(page.getByRole('alert')).toContainText('Could not reach the server')
 })
