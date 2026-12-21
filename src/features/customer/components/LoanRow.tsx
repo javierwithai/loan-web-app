@@ -15,7 +15,8 @@ export function LoanRow({ loan, planName }: { readonly loan: Loan; readonly plan
 
   return (
     <>
-      <tr>
+      {/* While the installments are there, narrow screens join both rows into one card. */}
+      <tr className={present ? `${styles.loan} ${styles.expanded}` : styles.loan}>
         <th scope="row">Loan {loan.id}</th>
         <td data-label="Start date">{formatDate(loan.startDate)}</td>
         <td data-label="Amount">{formatCents(loan.amount)}</td>
@@ -24,11 +25,13 @@ export function LoanRow({ loan, planName }: { readonly loan: Loan; readonly plan
         <td data-label="APR">{formatApr(loan.aprBasisPoints)}</td>
         <td data-label="Total interest">{formatCents(loan.totalInterest)}</td>
         <td data-label="Total to pay">{formatCents(loan.totalToPay)}</td>
-        <td data-label="Status">
+        <td data-label="Status" className={styles.status}>
           <StatusBadge active={loan.status === 'ACTIVE'} />
         </td>
-        <td data-label="Details">
+        {/* No label: the button says what it does, across the whole card on narrow screens. */}
+        <td>
           <button
+            className={styles.toggle}
             type="button"
             aria-label={`${action} installments of loan ${loan.id}`}
             aria-expanded={open}
@@ -41,6 +44,7 @@ export function LoanRow({ loan, planName }: { readonly loan: Loan; readonly plan
             }}
           >
             {action}
+            <span className={styles.noun}> installments</span>
           </button>
         </td>
       </tr>

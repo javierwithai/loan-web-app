@@ -32,13 +32,27 @@ test('opens and closes the installments of a loan with the keyboard', async ({ p
   await page.keyboard.press('Enter')
 
   await expect(button).toHaveAttribute('aria-expanded', 'true')
-  await expect(button).toHaveText('Hide')
+  await expect(button).toHaveText('Hide installments')
   const table = page.getByRole('table', { name: 'Installments of loan 2' })
   await expect(table).toContainText('Paid')
   await expect(table).toContainText('Not paid')
 
   await page.keyboard.press('Enter')
   await expect(table).toHaveCount(0)
+})
+
+test('indents the installments inside their loan on a narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await openCustomer(page)
+  await page.getByRole('button', { name: 'Show installments of loan 2' }).click()
+
+  const loan = page.getByRole('rowheader', { name: 'Loan 2' })
+  const table = page.getByRole('table', { name: 'Installments of loan 2' })
+  const due = table.locator('td[data-label="Due date"]').first()
+  await expect(due).toBeVisible()
+  const [loanBox, dueBox] = await Promise.all([loan.boundingBox(), due.boundingBox()])
+  // Further in than the loan's own text, past the number of the installment.
+  expect(dueBox!.x).toBeGreaterThan(loanBox!.x + 40)
 })
 
 test('says when there are no loans', async ({ page }) => {

@@ -1,0 +1,79 @@
+/* On narrow screens the installments are a numbered timeline, not cards, so they cannot be taken for loans. */
+@media (max-width: 60rem) {
+  .timeline tbody tr {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--space-2);
+    border: 0;
+    margin: 0;
+    padding: 0 0 var(--space-4) calc(var(--size-marker) + var(--space-2));
+    font-size: var(--font-size-small);
+  }
+
+  .timeline tbody tr:last-child {
+    padding-bottom: 0;
+  }
+
+  /* The line that joins one number to the next. */
+  .timeline tbody tr:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: var(--size-marker);
+    bottom: 0;
+    left: calc((var(--size-marker) - var(--size-line)) / 2);
+    width: var(--size-line);
+    background: var(--color-accent);
+  }
+
+  /* Breaks the line: date and total above, the rest below. */
+  .timeline tbody tr::after {
+    content: '';
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .timeline tbody th {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--size-marker);
+    height: var(--size-marker);
+    padding: 0;
+    border-radius: var(--radius-pill);
+    background: var(--color-primary);
+    color: var(--color-text-on-primary);
+    font-size: var(--font-size-small);
+    line-height: var(--size-marker);
+    text-align: center;
+  }
+
+  .timeline tbody td {
+    order: 2;
+    padding: 0;
+    justify-content: flex-start;
+    gap: var(--space-1);
+  }
+
+  /* The date and the total need no label: they are the headline of each installment. */
+  .timeline td[data-label='Due date'],
+  .timeline td[data-label='Total'] {
+    order: 0;
+    font-weight: var(--font-weight-strong);
+  }
+
+  .timeline td[data-label='Total'] {
+    margin-left: auto;
+  }
+
+  .timeline td[data-label='Due date']::before,
+  .timeline td[data-label='Total']::before {
+    content: none;
+  }
+
+  /* A line of its own, under the amounts. */
+  .timeline td[data-label='State'] {
+    flex-basis: 100%;
+  }
+}

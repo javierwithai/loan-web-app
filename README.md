@@ -10,7 +10,7 @@ The app can:
 - Create a plan: the "New plan" button at the top right of the table opens the form in a popup, which closes when the plan is created.
 - Retire a plan. Plans are never edited or deleted.
 - Get a quote: enter a purchase amount and optionally a start date, see the payment plans the backend offers as cards, select one and see the payment schedule the backend calculates. The app has three panels, public, customer and operator, chosen with the buttons in the header. It opens on the public panel: a welcome, a short "how it works", the quote screen as "Try it" and a "Go to customer section" button (placeholder copy, OPEN_QUESTIONS.md #14); the plans are in the operator panel.
-- See a customer's panel: a welcome with their name and information, and their loans, newest first, each with the name of its plan (a retired plan shows its code). The "Show" button of a loan shows its installments and whether each is paid. 
+- See a customer's panel: a welcome with their name and information, and their loans, newest first, each with the name of its plan (a retired plan shows its code). The "Show" button of a loan shows its installments and whether each is paid. On narrow screens the loan and its installments are one card, with the installments as a numbered timeline. 
 - Take a new loan, from the customer panel, in a popup of three steps: the amount, which the backend approves or declines; a plan among those it accepts, with its payment schedule; and a summary with "I want it", which creates the loan and lists it.
 
 ## Quick start

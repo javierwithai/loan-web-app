@@ -36,43 +36,94 @@
   }
 }
 
-/* On narrow screens the row is a card: its own space and border grow and shrink with it. */
+/* The button's full wording is for narrow screens: on wide ones the column already says what it opens. */
+@media not (max-width: 60rem) {
+  .noun {
+    display: none;
+  }
+}
+
+/* On narrow screens a loan and its installments are one card. */
 @media (max-width: 60rem) {
-  .content {
-    padding: var(--space-1) 0;
+  /* The name and the status share the top line, as the title of the card. */
+  tbody .loan {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+
+  .loan > td {
+    grid-column: 1 / -1;
+  }
+
+  tbody .loan > th {
+    grid-area: 1 / 1;
+  }
+
+  tbody .loan > .status {
+    grid-area: 1 / 2;
+    align-items: center;
+  }
+
+  .loan > .status::before {
+    content: none;
+  }
+
+  .toggle {
+    width: 100%;
+    margin-top: var(--space-2);
+  }
+
+  tbody .expanded {
+    margin-bottom: 0;
+    border-bottom: 0;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  /* The title becomes a band that reaches the edges of the card. */
+  tbody .expanded > th,
+  tbody .expanded > .status {
+    margin-top: calc(-1 * var(--space-3));
+    margin-bottom: var(--space-2);
+    padding-block: var(--space-3);
+    background: var(--color-primary);
+    color: var(--color-text-on-primary);
+  }
+
+  tbody .expanded > th {
+    margin-left: calc(-1 * var(--space-3));
+    padding-left: var(--space-3);
+    border-top-left-radius: var(--radius-control);
+  }
+
+  tbody .expanded > .status {
+    margin-right: calc(-1 * var(--space-3));
+    padding-right: var(--space-3);
+    border-top-right-radius: var(--radius-control);
   }
 
   tbody .details {
-    animation: open-card var(--duration-enter) ease-in-out;
+    padding: 0;
+    border-top: 0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
   }
 
-  tbody .details.closing {
-    animation: close-card var(--duration-leave) ease-in-out forwards;
+  tbody .details > td {
+    padding: 0;
   }
-}
 
-@keyframes open-card {
-  from {
-    padding-block: 0;
-    margin-bottom: 0;
-    border-color: transparent;
-  }
-}
-
-@keyframes close-card {
-  to {
-    padding-block: 0;
-    margin-bottom: 0;
-    border-color: transparent;
+  .content {
+    padding: var(--space-3) var(--space-2);
+    background: var(--color-surface-hover);
+    border-radius: 0 0 var(--radius-control) var(--radius-control);
   }
 }
 
 /* Not `none`: the end of the animation is what removes the row. */
 @media (prefers-reduced-motion: reduce) {
   .fold,
-  .closing .fold,
-  tbody .details,
-  tbody .details.closing {
+  .closing .fold {
     animation-duration: 1ms;
   }
 }
