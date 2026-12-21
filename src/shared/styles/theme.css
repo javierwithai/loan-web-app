@@ -17,6 +17,7 @@
   --color-error: #b00020;
   --color-error-hover: #8c001a;
   --color-success: #0b6b2f;
+  --color-backdrop: rgb(20 19 31 / 60%);
 
   --font-family: system-ui, sans-serif;
   --font-weight-heading: 300;

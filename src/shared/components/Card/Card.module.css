@@ -8,3 +8,10 @@
   font-size: var(--font-size-title-large);
   font-weight: var(--font-weight-strong);
 }
+
+.heading {
+  display: flex;
+  gap: var(--space-3);
+  justify-content: space-between;
+  align-items: start;
+}

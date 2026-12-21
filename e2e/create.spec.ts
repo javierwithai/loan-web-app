@@ -6,6 +6,7 @@ import {
   fulfillProblem,
   listedCodes,
   openPanel,
+  openPlanForm,
   PLANS_URL,
   problems,
   test,
@@ -36,11 +37,13 @@ test('creates a plan with the right values and lists it', async ({ page }) => {
   expect((await request.allHeaders())['requesting-user-id']).toBe('1')
   await expect(page.getByText('PAY_IN_2 was created.')).toBeVisible()
   await expect(listedCodes(page)).toContainText(['PAY_IN_2'])
+  await expect(page.getByRole('dialog')).toBeHidden()
   await expect(page.getByLabel(code)).toHaveValue('')
 })
 
 test('sends an empty form and shows every sentence the backend has for it', async ({ page }) => {
   await openPanel(page)
+  await openPlanForm(page)
   const sent = page.waitForRequest((request) => request.method() === 'POST')
 
   await createButton(page).click()
@@ -186,4 +189,47 @@ test('cannot be submitted twice on a slow network', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Creating…' })).toBeDisabled()
   answer()
   await expect(page.getByText('PAY_IN_2 was created.')).toBeVisible()
+})
+
+test('opens and closes the popup with the keyboard, returning focus and keeping the values', async ({ page }) => {
+  await openPanel(page)
+  const opener = page.getByRole('button', { name: 'New plan' })
+  const popup = page.getByRole('dialog', { name: 'New plan' })
+
+  // By keyboard: Safari does not focus a button that is clicked.
+  await opener.focus()
+  await page.keyboard.press('Enter')
+  await expect(popup.getByRole('button', { name: 'Close' })).toBeFocused()
+  await popup.getByLabel(code).fill('HALF_DONE')
+  await page.keyboard.press('Escape')
+
+  await expect(popup).toBeHidden()
+  await expect(opener).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(popup.getByLabel(code)).toHaveValue('HALF_DONE')
+  await popup.getByRole('button', { name: 'Close' }).click()
+  await expect(popup).toBeHidden()
+})
+
+test('puts "New plan" in the row of the "Plans" title, at the right corner', async ({ page }) => {
+  await openPanel(page)
+
+  const button = (await page.getByRole('button', { name: 'New plan' }).boundingBox())!
+  const title = (await page.getByRole('heading', { name: 'Plans', exact: true }).boundingBox())!
+  const table = (await page.getByRole('table').boundingBox())!
+
+  expect(button.y).toBeLessThan(title.y + title.height)
+  expect(title.y).toBeLessThan(button.y + button.height)
+  expect(button.x).toBeGreaterThan(title.x + title.width)
+  expect(Math.abs(button.x + button.width - (table.x + table.width))).toBeLessThan(2)
+})
+
+test('keeps the whole popup reachable without sideways scrolling', async ({ page }) => {
+  await openPanel(page)
+  await openPlanForm(page)
+
+  const overflow = await page.getByRole('dialog').evaluate((dialog) => dialog.scrollWidth - dialog.clientWidth)
+  expect(overflow).toBe(0)
+  await page.getByRole('button', { name: 'Create plan' }).scrollIntoViewIfNeeded()
+  await expect(page.getByRole('button', { name: 'Create plan' })).toBeInViewport()
 })

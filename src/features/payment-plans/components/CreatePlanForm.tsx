@@ -1,7 +1,6 @@
 import { useState, type SubmitEvent } from 'react'
 import { ApiError } from '../../../shared/api/client'
 import { Button } from '../../../shared/components/Button/Button'
-import { Card } from '../../../shared/components/Card/Card'
 import { errorId } from '../../../shared/components/Field/errorId'
 import { Field } from '../../../shared/components/Field/Field'
 import { Message } from '../../../shared/components/Message/Message'
@@ -74,7 +73,7 @@ export function CreatePlanForm({ onCreated }: Props) {
   }
 
   return (
-    <Card title="New plan">
+    <>
       <p>A plan cannot be edited after it is created. To change it, retire it and create another.</p>
       <form onSubmit={submit} noValidate>
         <FormField {...field('code')} label="Code (for example PAY_IN_4)" />
@@ -111,6 +110,6 @@ export function CreatePlanForm({ onCreated }: Props) {
           {sending ? 'Creating…' : 'Create plan'}
         </Button>
       </form>
-    </Card>
+    </>
   )
 }
