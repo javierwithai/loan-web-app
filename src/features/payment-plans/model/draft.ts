@@ -17,7 +17,7 @@ export const EMPTY_FORM: FormValues = {
   maxAmount: '',
 }
 
-// Golden rule (docs/AGENTS.md): the frontend validates nothing. It converts what was typed to the API's units
+// Golden rule (AGENTS.md): the frontend validates nothing. It converts what was typed to the API's units
 // when it can, leaves out what is empty and sends anything else as typed. The backend judges all of it.
 function read(text: string, convert: (text: string) => number | undefined): number | string | undefined {
   return text.trim() === '' ? undefined : (convert(text) ?? text)

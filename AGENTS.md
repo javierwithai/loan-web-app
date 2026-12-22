@@ -56,20 +56,20 @@ End-to-end tests run in two steps. When the user has checked the work and says t
 
 ## Open questions
 
-Unanswered questions live in [OPEN_QUESTIONS.md](../OPEN_QUESTIONS.md). Check it before planning a ticket, add new ones there, and record answers in it.
+Unanswered questions live in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md). Check it before planning a ticket, add new ones there, and record answers in it.
 
 ## Guides
 
-Read all of these; each one is part of these instructions.
+Read all of these, from the `docs/` folder; each one is part of these instructions. Claude Code loads them through the `@` imports; any other agent must open the files.
 
-- Ticket workflow: @tickets.md
-- React best practices: @react-best-practices.md
-- Styling: @styling.md
-- Unit testing: @testing.md
-- QA: @qa.md
-- Environments: @environments.md
-- Sonar: @sonar.md
-- Security: @security.md
+- Ticket workflow: `docs/tickets.md` (@docs/tickets.md)
+- React best practices: `docs/react-best-practices.md` (@docs/react-best-practices.md)
+- Styling: `docs/styling.md` (@docs/styling.md)
+- Unit testing: `docs/testing.md` (@docs/testing.md)
+- QA: `docs/qa.md` (@docs/qa.md)
+- Environments: `docs/environments.md` (@docs/environments.md)
+- Sonar: `docs/sonar.md` (@docs/sonar.md)
+- Security: `docs/security.md` (@docs/security.md)
 
 ## Commands
 

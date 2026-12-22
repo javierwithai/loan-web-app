@@ -19,7 +19,7 @@ is worth creating. The removed version showed:
 ## Needed from the backend
 
 An operation that takes the draft plan's values and returns the comparison, with its errors written for people. The
-frontend only shows the answer (golden rule in `docs/AGENTS.md`).
+frontend only shows the answer (golden rule in `AGENTS.md`).
 
 ## Acceptance criteria
 

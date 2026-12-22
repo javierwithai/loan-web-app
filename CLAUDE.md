@@ -1,5 +1,5 @@
 # CLAUDE.md
 
-All project guidance lives in docs/AGENTS.md. Follow it for every task.
+All project guidance lives in AGENTS.md, at the root of the project so that other agents read it too. Follow it for every task.
 
-@docs/AGENTS.md
+@AGENTS.md

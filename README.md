@@ -27,7 +27,7 @@ Open the address it prints. By default the data is mocked, so no backend is need
 
 ## What you should know
 
-- **No business rules live in the frontend.** The form sends what was typed, even if it is empty, and shows the sentences the backend answers with. See the golden rule in [docs/AGENTS.md](docs/AGENTS.md).
+- **No business rules live in the frontend.** The form sends what was typed, even if it is empty, and shows the sentences the backend answers with. See the golden rule in [AGENTS.md](AGENTS.md).
 - **Only reading has been tried against a real backend.** Creating and retiring plans, quotes, credit decisions and new loans have only run against mocks. The API is described in `specs/LOAN_WEB_APP_3/spec.md` and, with the backend running, at `http://localhost:8080/loan-app/swagger-ui/index.html`.
 - **Quotes are calculated by the backend** (`specs/LOAN_WEB_APP_8/spec.md`). The app converts dollars to cents and formats the answer; the mock does not calculate, it answers the spec's example and a fixed quote.
 - **There is no login screen.** Sign-in is a cookie holding a token, and a gateway turns it into the operator header. Locally the app sends operator 1 itself.
@@ -77,7 +77,7 @@ npx playwright install chromium webkit
 
 ## How we work
 
-A backend spec comes in, and the frontend for it is built as a ticket in `specs/LOAN_WEB_APP_<number>/`. The rules are in [docs/AGENTS.md](docs/AGENTS.md), with guides on [React](docs/react-best-practices.md), [styling](docs/styling.md), [testing](docs/testing.md), [QA](docs/qa.md) and [tickets](docs/tickets.md).
+A backend spec comes in, and the frontend for it is built as a ticket in `specs/LOAN_WEB_APP_<number>/`. The rules are in [AGENTS.md](AGENTS.md), with guides on [React](docs/react-best-practices.md), [styling](docs/styling.md), [testing](docs/testing.md), [QA](docs/qa.md) and [tickets](docs/tickets.md).
 
 ## Project layout
 
