@@ -3,25 +3,22 @@ import { DataTable } from '../../../shared/components/DataTable/DataTable'
 import { Message } from '../../../shared/components/Message/Message'
 import type { PaymentPlan } from '../../payment-plans'
 import type { Loan } from '../api/types'
-import type { LoadState } from '../hooks/useLoad'
+import type { Answer } from '../hooks/useCustomerData'
 import { LOAN_COLUMNS } from './loanColumns'
 import { LoanRow } from './LoanRow'
 
-type Props = Readonly<LoadState<Loan[]>> & {
+type Props = Answer<Loan[]> & {
   /** The active plans, for their names. */
   readonly plans?: PaymentPlan[]
 }
 
 function Loans({ data: loans, error, plans }: Props) {
-  if (error) {
+  if (error !== undefined) {
     return (
       <Message tone="error" role="alert">
         {error}
       </Message>
     )
-  }
-  if (!loans) {
-    return <p role="status">Loading your loans…</p>
   }
   if (loans.length === 0) {
     return <p>You have no loans yet.</p>

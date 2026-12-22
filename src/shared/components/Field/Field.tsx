@@ -8,21 +8,27 @@ interface Props {
   readonly controlId: string
   readonly label: string
   readonly error?: string
+  /** Keeps room for one line of error, so what is below does not move when one appears. */
+  readonly reserveError?: boolean
   /** Takes the whole width there is. */
   readonly stretch?: boolean
   readonly children: ReactNode
 }
 
-export function Field({ controlId, label, error, stretch = false, children }: Props) {
+export function Field({ controlId, label, error, reserveError = false, stretch = false, children }: Props) {
+  const message = error && (
+    <Message tone="error" id={errorId(controlId)}>
+      {error}
+    </Message>
+  )
+  const classes = [styles.field, stretch && styles.stretch, reserveError && styles.reservedField]
+    .filter(Boolean)
+    .join(' ')
   return (
-    <div className={stretch ? `${styles.field} ${styles.stretch}` : styles.field}>
+    <div className={classes}>
       <label htmlFor={controlId}>{label}</label>
       {children}
-      {error && (
-        <Message tone="error" id={errorId(controlId)}>
-          {error}
-        </Message>
-      )}
+      {reserveError ? <div className={styles.reserved}>{message}</div> : message}
     </div>
   )
 }

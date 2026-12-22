@@ -49,6 +49,11 @@ const labels = {
   aprBasisPoints: 'interest rate',
   minAmount: 'minimum purchase',
   maxAmount: 'maximum purchase',
+  id: 'user id',
+  firstName: 'name',
+  lastName: 'last name',
+  age: 'age',
+  email: 'email address',
 } as const
 
 /** A field that was left out or is blank. */
@@ -152,6 +157,18 @@ export const fieldProblems = {
 } satisfies Record<string, FieldProblem>
 
 export const problems = {
+  userAlreadyRegistered: {
+    status: 409,
+    title: 'Conflict',
+    code: 'USER_ALREADY_REGISTERED',
+    detail: 'There is already a user with that id.',
+  },
+  emailAlreadyRegistered: {
+    status: 409,
+    title: 'Conflict',
+    code: 'EMAIL_ALREADY_REGISTERED',
+    detail: 'There is already a user with that email address.',
+  },
   unknownUser: validationFailed(fieldProblems.unknownUser),
   forbidden: {
     status: 403,

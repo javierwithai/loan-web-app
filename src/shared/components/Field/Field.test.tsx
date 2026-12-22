@@ -13,4 +13,20 @@ describe('Field', () => {
 
     expect(screen.getByLabelText('Name')).toHaveAccessibleDescription('Required.')
   })
+
+  it('keeps room for the error, with or without one', () => {
+    const field = (error?: string) => (
+      <Field controlId="name" label="Name" error={error} reserveError>
+        <input id="name" aria-describedby={error ? errorId('name') : undefined} />
+      </Field>
+    )
+    const { container, rerender } = render(field())
+    const slot = container.querySelector('input')!.parentElement!.lastElementChild!
+    expect(slot).toBeEmptyDOMElement()
+
+    rerender(field('Required.'))
+
+    expect(slot).toHaveTextContent('Required.')
+    expect(screen.getByLabelText('Name')).toHaveAccessibleDescription('Required.')
+  })
 })

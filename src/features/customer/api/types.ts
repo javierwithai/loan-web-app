@@ -58,3 +58,14 @@ export interface CreateLoanRequest {
   amount: string
   plan: string
 }
+
+/** What is typed to register a user, converted to the API's units where it can be. The rest goes as typed. */
+export interface RegisterUserRequest {
+  /** The app does not send it: the backend gives the id. */
+  id?: number
+  firstName?: string
+  lastName?: string
+  /** Text, as the backend takes it. */
+  age?: string
+  email?: string
+}

@@ -8,12 +8,10 @@ export interface Env {
   enableMocks: boolean
   /** Stands in for the gateway, which sets the operator header when deployed. */
   devOperatorId?: string
-  /** The customer whose panel is shown, until the real source of that id is known. */
-  customerUserId: string
   /** The merchant of the loans taken in the app, until the purchase says which one it is. */
   defaultMerchantId: string
-  /** Stands in for the gateway on the customer's requests, in development and test only. */
-  devCustomerId?: string
+  /** Development and test: the app stands in for the gateway and names the customer on their requests. */
+  local: boolean
 }
 
 function required(source: Record<string, unknown>, name: string): string {
@@ -40,13 +38,9 @@ export function parseEnv(source: Record<string, unknown>): Env {
   }
 
   const apiBaseUrl = required(source, 'VITE_API_BASE_URL')
-  const customerUserId = required(source, 'VITE_CUSTOMER_USER_ID')
   const defaultMerchantId = required(source, 'VITE_DEFAULT_MERCHANT_ID')
-  const env: Env = { appEnv, apiBaseUrl, enableMocks, customerUserId, defaultMerchantId }
   const local = appEnv === 'development' || appEnv === 'test'
-  if (local) {
-    env.devCustomerId = customerUserId
-  }
+  const env: Env = { appEnv, apiBaseUrl, enableMocks, defaultMerchantId, local }
 
   const devOperatorId = source.VITE_DEV_OPERATOR_ID
   if (typeof devOperatorId === 'string' && devOperatorId !== '') {

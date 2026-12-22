@@ -2,7 +2,7 @@ import { test as base, expect, type Page } from '@playwright/test'
 import { getResponse } from 'msw'
 import { examplePlans } from '../src/mocks/fixtures/paymentPlans'
 import { fieldProblems, problems, validationFailed, type Problem } from '../src/mocks/fixtures/problems'
-import { createCustomerHandlers, resetLoans } from '../src/mocks/handlers/customer'
+import { createCustomerHandlers, resetCustomers } from '../src/mocks/handlers/customer'
 import { createPaymentPlanHandlers, resetPlans } from '../src/mocks/handlers/paymentPlans'
 import { createQuoteHandlers } from '../src/mocks/handlers/quotes'
 
@@ -52,7 +52,7 @@ export const test = base.extend<{ mockApi: void }>({
   mockApi: [
     async ({ page, baseURL }, use) => {
       resetPlans()
-      resetLoans()
+      resetCustomers()
       await serveMockApi(page, baseURL!)
       const crashes: Error[] = []
       page.on('pageerror', (error) => crashes.push(error))
@@ -107,4 +107,32 @@ export const QUOTES_URL = '**/loan-app/v1/quotes*'
 export async function openQuote(page: Page) {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Get a quote' })).toBeVisible()
+}
+
+/** Fills the "New customer" popup, opening it unless it is open already. Anything not given is the example customer's. */
+export async function fillCustomer(page: Page, values: Partial<Record<string, string>> = {}) {
+  if (!(await page.getByRole('dialog', { name: 'New customer' }).isVisible())) {
+    await page.getByRole('button', { name: 'New customer' }).click()
+  }
+  const customer = {
+    'First name': 'Lucía',
+    'Last name': 'Fernández',
+    Age: '29',
+    Email: 'lucia.fernandez@example.com',
+    ...values,
+  }
+  for (const [label, value] of Object.entries(customer)) {
+    await page.getByRole('dialog', { name: 'New customer' }).getByRole('textbox', { name: label }).fill(value!)
+  }
+}
+
+/** Opens the app, goes to the customer panel and creates the example customer, who is chosen at once. */
+export async function openCustomerPanel(page: Page) {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Customer', exact: true }).click()
+  await fillCustomer(page)
+  await page.getByRole('button', { name: 'Create', exact: true }).click()
+  await expect(page.getByRole('combobox', { name: 'Customer' })).toHaveText('Lucía Fernández')
+  // The popup is still fading out: it must be gone before the page is used, or a popup opened again would reuse it.
+  await expect(page.getByRole('dialog', { name: 'New customer' })).toBeHidden()
 }

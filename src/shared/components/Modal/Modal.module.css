@@ -37,6 +37,14 @@
   max-height: none;
 }
 
+/* 40% of what `full` takes, but not narrower than a form needs, nor wider than the screen. */
+.full.narrow {
+  width: min(
+    calc(100% - 2 * var(--space-3)),
+    max(calc(0.4 * (100% - 2 * var(--space-3))), 24rem)
+  );
+}
+
 .confirmation[open],
 .full[open],
 .full :is([role='alert'], [role='status']) {

@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
+import { createExampleCustomer } from '../test/customer'
 import { App } from './App'
 
 describe('App', () => {
@@ -37,7 +38,7 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Customer' }))
 
     expect(screen.getByRole('heading', { level: 1, name: 'Customer panel' })).toBeInTheDocument()
-    expect(await screen.findByRole('heading', { name: /^Welcome, / })).toBeVisible()
+    expect(screen.getByRole('combobox', { name: 'Customer' })).toBeVisible()
   })
 
   it('switches to the customer panel from the button at the end of the public panel', async () => {
@@ -60,5 +61,21 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Public' }))
 
     expect(screen.getByLabelText(/amount/i)).toHaveValue('42')
+  })
+
+  it('keeps the customers when the user moves between panels', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Customer' }))
+    expect(screen.getByText('There are no customers yet. Create a new customer to begin.')).toBeVisible()
+    await createExampleCustomer(user)
+    expect(await screen.findByRole('heading', { name: 'Welcome, Lucía Fernández' })).toBeVisible()
+
+    await user.click(screen.getByRole('button', { name: 'Operator' }))
+    await user.click(screen.getByRole('button', { name: 'Customer' }))
+
+    expect(screen.getByRole('combobox', { name: 'Customer' })).toHaveTextContent('Lucía Fernández')
+    expect(screen.getByRole('heading', { name: 'Welcome, Lucía Fernández' })).toBeVisible()
+    expect(screen.queryByText(/no customers yet/i)).not.toBeInTheDocument()
   })
 })

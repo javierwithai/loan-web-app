@@ -10,11 +10,11 @@ describe('useTakeLoan', () => {
   it('sends a merchant id that is not a number as it is configured', async () => {
     const configured = env.defaultMerchantId
     env.defaultMerchantId = 'abc'
-    const view = renderHook(() => useTakeLoan(vi.fn(), vi.fn()))
+    const view = renderHook(() => useTakeLoan(1000, vi.fn(), vi.fn()))
 
     await act(() => view.result.current.take('100', 'MONTHS_3'))
 
     env.defaultMerchantId = configured
-    expect(vi.mocked(createLoan).mock.calls[0][0].merchantId).toBe('abc')
+    expect(vi.mocked(createLoan).mock.calls[0][1].merchantId).toBe('abc')
   })
 })

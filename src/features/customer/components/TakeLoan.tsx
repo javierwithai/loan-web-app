@@ -20,21 +20,24 @@ export interface Choice {
 }
 
 interface Props {
+  readonly userId: number
   /** The customer's loans are no longer the ones listed. */
   readonly onLoansChanged: () => void
   readonly onDone: () => void
 }
 
-export function TakeLoan({ onLoansChanged, onDone }: Props) {
+export function TakeLoan({ userId, onLoansChanged, onDone }: Props) {
   const [typed, setTyped] = useState('')
   // What the decision was asked for: cents, or the text as typed. The next steps are for this amount.
   const [amount, setAmount] = useState<number | string>()
   const [choice, setChoice] = useState<Choice>()
   // Back at the first step, focus moves to it. When the popup opens, the browser places it.
   const [returned, setReturned] = useState(false)
-  const decision = useLatestRequest(getCreditDecision)
+  const decision = useLatestRequest((asked: number | string | undefined, signal: AbortSignal) =>
+    getCreditDecision(userId, asked, signal),
+  )
   const plan = usePlanChoice()
-  const loan = useTakeLoan(onLoansChanged, onDone)
+  const loan = useTakeLoan(userId, onLoansChanged, onDone)
 
   const approved = decision.data?.result === 'APPROVED'
   let step = 0

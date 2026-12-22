@@ -16,4 +16,15 @@ describe('customer mock handlers', () => {
     expect((await get('5', '5')).status).toBe(404)
     expect(await (await get('5/loans', '5')).json()).toEqual([])
   })
+
+  it.each(['1000/credit-decisions?amount=100', '1000/loans'])('refuses %s without a requesting user, or for another one', async (path) => {
+    const send = (requester?: string) =>
+      fetch(`${env.apiBaseUrl}/v1/users/${path}`, {
+        method: path.endsWith('loans') ? 'POST' : 'GET',
+        headers: requester === undefined ? {} : { 'Requesting-User-Id': requester },
+      })
+
+    expect((await send()).status).toBe(400)
+    expect((await send('1')).status).toBe(403)
+  })
 })

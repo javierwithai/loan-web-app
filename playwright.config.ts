@@ -58,7 +58,6 @@ export default defineConfig({
       VITE_ENABLE_MOCKS: 'false',
       VITE_API_BASE_URL: '/loan-app',
       VITE_DEV_OPERATOR_ID: '1',
-      VITE_CUSTOMER_USER_ID: '1000',
       VITE_DEFAULT_MERCHANT_ID: '1',
       // A closed port: whatever a test does not mock must never reach a real backend.
       BACKEND_PROXY_TARGET: 'http://127.0.0.1:9',

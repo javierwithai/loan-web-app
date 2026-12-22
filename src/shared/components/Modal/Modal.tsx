@@ -7,6 +7,8 @@ interface Props {
   readonly open: boolean
   /** Takes the whole screen but for a margin, whatever it holds. It fades in and out. */
   readonly full?: boolean
+  /** With `full`: 40% of the width, centered, for a short form. */
+  readonly narrow?: boolean
   /** A small popup that asks a question, fading in and out. It has no close button: its content offers the answers. */
   readonly confirmation?: boolean
   /** Called when the popup closes, by its button, if it has one, or by Escape. */
@@ -18,7 +20,7 @@ interface Props {
  * A popup on the native dialog, which keeps focus inside, closes on Escape and returns focus.
  * The content stays mounted while closed, so what the user typed is still there when it opens again.
  */
-export function Modal({ title, open, full = false, confirmation = false, onClose, children }: Props) {
+export function Modal({ title, open, full = false, narrow = false, confirmation = false, onClose, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   // A popup that fades stays for a moment after `open` is off, as it was, while it fades out.
@@ -32,6 +34,7 @@ export function Modal({ title, open, full = false, confirmation = false, onClose
   const classes = [
     styles.popup,
     full && styles.full,
+    full && narrow && styles.narrow,
     confirmation && styles.confirmation,
     closing && styles.closing,
   ].filter(Boolean).join(' ')

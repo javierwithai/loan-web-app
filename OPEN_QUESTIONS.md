@@ -12,7 +12,7 @@ Unanswered questions that affect the app. When one is answered, move it to "Answ
 | 4 | What are the QA, staging and production URLs? | Infrastructure | `*.invalid` placeholders | LOAN_WEB_APP_1 | 2026-12-14 |
 | 6 | What makes a new plan "worth it": coverage of purchase amounts, customer cost or expected profit? | Product | Compares terms and amount ranges only | LOAN_WEB_APP_3 | 2026-12-14 |
 | 14 | Wording of the welcome and "how it works" text of the public screen. | Product | Placeholder copy | LOAN_WEB_APP_10 | 2026-12-21 |
-| 16 | When deployed, where does the app get the signed-in customer's id for the path `/v1/users/{userId}`? | Backend / gateway | `VITE_CUSTOMER_USER_ID`, a placeholder outside development and test | LOAN_WEB_APP_12 | 2026-12-21 |
+| 16 | When deployed, where does the app get the signed-in customer's id for the path `/v1/users/{userId}`? | Backend / gateway | The customer chosen in the selector (LOAN_WEB_APP_16) | LOAN_WEB_APP_12 | 2026-12-21 |
 
 ## Answered
 
@@ -33,3 +33,7 @@ Unanswered questions that affect the app. When one is answered, move it to "Answ
 | 17 | Where does the summary of step 3 of the new loan popup come from? | The quote of the chosen plan (`GET /v1/quotes`). | 2026-12-21 |
 | 18 | Is the start date of a new loan left out? | Yes, the backend uses today. | 2026-12-21 |
 | 19 | How does the loans table show the plan's name, when a loan only has its code? | With the active plans list; a retired plan shows its code. Decided by the user. | 2026-12-21 |
+| 20 | What is the endpoint to create a user? | `POST /v1/users` with `id`, `firstName`, `lastName`, `age` and `email` (swagger of the local backend). The person types all five; the backend sets the credit limit and the date. | 2026-12-22 |
+| 21 | Which id goes in `Requesting-User-Id` when creating a user? | Operator 1 (the same as the operator's requests). The backend's description says this call needs no user header. | 2026-12-22 |
+| 22 | Is the list of users kept only in memory? Does customer 1000 join it? | Yes, in memory (the customer panel stays mounted when moving between panels). `VITE_CUSTOMER_USER_ID` is no longer needed and was removed. | 2026-12-22 |
+| 23 | After creating a user, is it selected at once? | Yes. | 2026-12-22 |

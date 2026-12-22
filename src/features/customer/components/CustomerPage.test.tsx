@@ -1,14 +1,14 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { env } from '../../../config/env'
-import { exampleLoans } from '../../../mocks/fixtures/customer'
+import { exampleLoans, exampleUser } from '../../../mocks/fixtures/customer'
 import { problems } from '../../../mocks/fixtures/problems'
 import { problemResponse } from '../../../mocks/handlers/paymentPlans'
+import { renderCustomer } from '../../../test/customer'
 import { server } from '../../../mocks/server'
+import { deferred } from '../../../test/deferred'
 import { animations, endAnimation } from '../../../test/animations'
-import { CustomerPage } from './CustomerPage'
 
 const userUrl = `${env.apiBaseUrl}/v1/users/1000`
 const loansUrl = `${userUrl}/loans`
@@ -18,7 +18,7 @@ const installments = (id: number) => screen.getByRole('table', { name: `Installm
 
 describe('CustomerPage', () => {
   it('welcomes the customer by name and shows the rest of their information', async () => {
-    render(<CustomerPage />)
+    await renderCustomer()
 
     const welcome = await screen.findByRole('region', { name: 'Welcome, Lucía Fernández' })
     expect(welcome).toHaveTextContent('lucia.fernandez@example.com')
@@ -30,19 +30,21 @@ describe('CustomerPage', () => {
   it('asks as the customer', async () => {
     const requesters: (string | null)[] = []
     server.events.on('request:start', ({ request }) => {
-      requesters.push(request.headers.get('Requesting-User-Id'))
+      if (request.method === 'GET') {
+        requesters.push(request.headers.get('Requesting-User-Id'))
+      }
     })
-    render(<CustomerPage />)
+    await renderCustomer()
 
     await loanButton(2)
     await screen.findByRole('region', { name: /Welcome/ })
 
-    // The plans are public: they are asked for without saying who.
-    expect(requesters).toEqual(['1000', '1000', null])
+    // The plans are public: they are asked for, first, without saying who.
+    expect(requesters).toEqual([null, '1000', '1000'])
   })
 
   it('lists the loans in the order the backend gives them', async () => {
-    render(<CustomerPage />)
+    await renderCustomer()
     await loanButton(2)
 
     const rows = screen.getAllByRole('rowheader')
@@ -56,7 +58,7 @@ describe('CustomerPage', () => {
 
   it('names each plan, and shows the code of one that is not active any more', async () => {
     server.use(http.get(loansUrl, () => HttpResponse.json([exampleLoans[0], { ...exampleLoans[1], plan: 'OLD_PLAN' }])))
-    render(<CustomerPage />)
+    await renderCustomer()
 
     await waitFor(() => expect(screen.getByRole('row', { name: /Loan 2/ })).toHaveTextContent('3 months'))
     expect(screen.getByRole('row', { name: /Loan 1/ })).toHaveTextContent('OLD_PLAN')
@@ -64,7 +66,7 @@ describe('CustomerPage', () => {
 
   it('shows the codes when the plans cannot be listed', async () => {
     server.use(http.get(`${env.apiBaseUrl}/v1/payment-plans`, () => problemResponse(problems.internalError)))
-    render(<CustomerPage />)
+    await renderCustomer()
     await loanButton(2)
 
     expect(screen.getByRole('row', { name: /Loan 2/ })).toHaveTextContent('MONTHS_3')
@@ -72,10 +74,9 @@ describe('CustomerPage', () => {
   })
 
   it('folds the installments away before removing them, and unfolds them again if asked meanwhile', async () => {
-    animations.held = true
-    const user = userEvent.setup()
-    render(<CustomerPage />)
+    const user = await renderCustomer()
     const button = await loanButton(2)
+    animations.held = true
     await user.click(button)
     const table = installments(2)
     const fold = table.parentElement!.parentElement!.parentElement!.parentElement!
@@ -96,8 +97,7 @@ describe('CustomerPage', () => {
   })
 
   it('shows and hides the installments of a loan, each with its state', async () => {
-    const user = userEvent.setup()
-    render(<CustomerPage />)
+    const user = await renderCustomer()
     const button = await loanButton(2)
     expect(button).toHaveAttribute('aria-expanded', 'false')
     expect(button).toHaveTextContent(/^Show installments$/)
@@ -122,8 +122,7 @@ describe('CustomerPage', () => {
   })
 
   it('opens each loan on its own, with the keyboard too', async () => {
-    const user = userEvent.setup()
-    render(<CustomerPage />)
+    const user = await renderCustomer()
     ;(await loanButton(2)).focus()
     await user.keyboard('{Enter}')
     ;(await loanButton(1)).focus()
@@ -133,19 +132,28 @@ describe('CustomerPage', () => {
     expect(installments(1)).toBeInTheDocument()
   })
 
-  it('says it is loading until each answer arrives', async () => {
-    render(<CustomerPage />)
+  it('says it is loading until the customer has arrived, and then shows everything at once', async () => {
+    const gate = deferred<void>()
+    server.use(
+      http.get(userUrl, async () => {
+        await gate.promise
+        return HttpResponse.json(exampleUser)
+      }),
+    )
+    await renderCustomer()
 
-    expect(screen.getByText('Loading your details…')).toHaveAttribute('role', 'status')
-    expect(screen.getByText('Loading your loans…')).toHaveAttribute('role', 'status')
+    expect(screen.getByText('Loading the customer…')).toHaveAttribute('role', 'status')
+    expect(screen.queryByRole('region', { name: /Welcome/ })).not.toBeInTheDocument()
+    gate.resolve()
+
     await loanButton(2)
-    await screen.findByRole('region', { name: /Welcome/ })
+    expect(screen.getByRole('region', { name: /Welcome/ })).toBeInTheDocument()
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
   it('says so when there are no loans', async () => {
     server.use(http.get(loansUrl, () => HttpResponse.json([])))
-    render(<CustomerPage />)
+    await renderCustomer()
 
     expect(await screen.findByText('You have no loans yet.')).toBeInTheDocument()
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
@@ -155,7 +163,7 @@ describe('CustomerPage', () => {
     'shows the backend sentence for $code on the details and keeps the loans',
     async (problem) => {
       server.use(http.get(userUrl, () => problemResponse(problem)))
-      render(<CustomerPage />)
+      await renderCustomer()
 
       expect(await screen.findByRole('alert')).toHaveTextContent(problem.detail)
       expect(await loanButton(2)).toBeInTheDocument()
@@ -166,7 +174,7 @@ describe('CustomerPage', () => {
     'shows the backend sentence for $code on the loans and keeps the details',
     async (problem) => {
       server.use(http.get(loansUrl, () => problemResponse(problem)))
-      render(<CustomerPage />)
+      await renderCustomer()
 
       expect(await screen.findByRole('alert')).toHaveTextContent(problem.detail)
       expect(await screen.findByRole('region', { name: /Welcome/ })).toBeInTheDocument()
@@ -178,7 +186,7 @@ describe('CustomerPage', () => {
       http.get(userUrl, () => problemResponse(problems.unknownUser)),
       http.get(loansUrl, () => HttpResponse.json(exampleLoans)),
     )
-    render(<CustomerPage />)
+    await renderCustomer()
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'We could not tell who you are. Please sign in again.',

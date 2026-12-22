@@ -10,7 +10,7 @@ function newKey(): string {
 }
 
 /** Takes a loan. The same loan asked for again goes with the same key, so the backend does not create it twice. */
-export function useTakeLoan(onLoansChanged: () => void, onDone: () => void) {
+export function useTakeLoan(userId: number, onLoansChanged: () => void, onDone: () => void) {
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string>()
   const attempt = useRef<{ loan: string; key: string }>(undefined)
@@ -32,7 +32,7 @@ export function useTakeLoan(onLoansChanged: () => void, onDone: () => void) {
     setSending(true)
     setError(undefined)
     try {
-      await createLoan(request, attempt.current.key)
+      await createLoan(userId, request, attempt.current.key)
     } catch (failure) {
       const { explanation, code } = failure as ApiError
       setError(explanation)
