@@ -1,0 +1,9 @@
+/* Room for two lines of text: a sentence for the whole form. */
+.general {
+  min-height: calc(2 * 1.5em);
+  margin-bottom: var(--space-2);
+}
+
+.general p {
+  margin: 0;
+}

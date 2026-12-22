@@ -39,8 +39,8 @@ export interface RequestOptions {
   body?: unknown
   /** The operation needs an operator. */
   asOperator?: boolean
-  /** The request is the customer's own. */
-  asCustomer?: boolean
+  /** The id of the customer whose own request it is. */
+  asCustomer?: string
   /** Names an operation that must not be done twice. */
   idempotencyKey?: string
   signal?: AbortSignal
@@ -54,8 +54,8 @@ function buildHeaders({ body, asOperator, asCustomer, idempotencyKey }: RequestO
   if (asOperator && env.devOperatorId) {
     headers.set('Requesting-User-Id', env.devOperatorId)
   }
-  if (asCustomer && env.devCustomerId) {
-    headers.set('Requesting-User-Id', env.devCustomerId)
+  if (asCustomer && env.local) {
+    headers.set('Requesting-User-Id', asCustomer)
   }
   if (idempotencyKey !== undefined) {
     headers.set('Idempotency-Key', idempotencyKey)

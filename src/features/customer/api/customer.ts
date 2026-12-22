@@ -1,29 +1,40 @@
-import { env } from '../../../config/env'
 import { apiRequest } from '../../../shared/api/client'
-import type { CreateLoanRequest, CreditDecision, Loan, User } from './types'
+import type { CreateLoanRequest, CreditDecision, Loan, RegisterUserRequest, User } from './types'
 
-const userPath = () => `/v1/users/${encodeURIComponent(env.customerUserId)}`
+const userPath = (userId: number | string) => `/v1/users/${encodeURIComponent(userId)}`
 
-export function getCustomer(signal?: AbortSignal): Promise<User> {
-  return apiRequest<User>(userPath(), { asCustomer: true, signal })
+/** Registers a user. The backend sets the credit limit and the date. */
+export function registerUser(user: RegisterUserRequest): Promise<User> {
+  return apiRequest<User>('/v1/users', { method: 'POST', body: user, asOperator: true })
 }
 
-export function listLoans(signal?: AbortSignal): Promise<Loan[]> {
-  return apiRequest<Loan[]>(`${userPath()}/loans`, { asCustomer: true, signal })
+export function getCustomer(userId: number | string, signal?: AbortSignal): Promise<User> {
+  return apiRequest<User>(userPath(userId), { asCustomer: String(userId), signal })
+}
+
+export function listLoans(userId: number | string, signal?: AbortSignal): Promise<Loan[]> {
+  return apiRequest<Loan[]>(`${userPath(userId)}/loans`, { asCustomer: String(userId), signal })
 }
 
 /** Whether the customer could take a loan for the amount. Nothing is stored. An amount left out is not sent. */
-export function getCreditDecision(amount: number | string | undefined, signal?: AbortSignal): Promise<CreditDecision> {
+export function getCreditDecision(
+  userId: number | string,
+  amount: number | string | undefined,
+  signal?: AbortSignal,
+): Promise<CreditDecision> {
   const query = amount === undefined ? '' : `?${new URLSearchParams({ amount: String(amount) }).toString()}`
-  return apiRequest<CreditDecision>(`${userPath()}/credit-decisions${query}`, { asCustomer: true, signal })
+  return apiRequest<CreditDecision>(`${userPath(userId)}/credit-decisions${query}`, {
+    asCustomer: String(userId),
+    signal,
+  })
 }
 
 /** A request sent again with the same key is not done twice. */
-export function createLoan(loan: CreateLoanRequest, idempotencyKey: string): Promise<Loan> {
-  return apiRequest<Loan>(`${userPath()}/loans`, {
+export function createLoan(userId: number | string, loan: CreateLoanRequest, idempotencyKey: string): Promise<Loan> {
+  return apiRequest<Loan>(`${userPath(userId)}/loans`, {
     method: 'POST',
     body: loan,
-    asCustomer: true,
+    asCustomer: String(userId),
     idempotencyKey,
   })
 }

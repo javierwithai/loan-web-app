@@ -1,14 +1,9 @@
-import { expect, fulfillProblem, problems, test } from './fixtures'
+import { expect, fulfillProblem, openCustomerPanel, problems, test } from './fixtures'
 
 const USER_URL = '**/loan-app/v1/users/1000'
 const LOANS_URL = '**/loan-app/v1/users/1000/loans'
 
-type Page = Parameters<Parameters<typeof test>[2]>[0]['page']
-
-async function openCustomer(page: Page) {
-  await page.goto('/')
-  await page.getByRole('button', { name: 'Customer', exact: true }).click()
-}
+const openCustomer = openCustomerPanel
 
 test('welcomes the customer with their information and lists their loans', async ({ page }) => {
   await openCustomer(page)

@@ -15,3 +15,14 @@
   align-self: stretch;
   max-width: none;
 }
+
+/* The room of the error replaces the space below the field. */
+.reservedField {
+  margin-bottom: 0;
+}
+
+/* One line of the small text of an error. */
+.reserved {
+  min-height: calc(1.5 * var(--font-size-small));
+  margin-bottom: var(--space-2);
+}

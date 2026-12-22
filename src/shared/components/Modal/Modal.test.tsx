@@ -123,4 +123,14 @@ describe('Modal', () => {
 
     expect(fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }))).toBe(true)
   })
+
+  it('can be a narrow full popup', () => {
+    render(
+      <Modal title="Form" full narrow open onClose={() => {}}>
+        <p>Text</p>
+      </Modal>,
+    )
+
+    expect(screen.getByRole('dialog').className).toMatch(/narrow/)
+  })
 })

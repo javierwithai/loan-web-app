@@ -9,6 +9,7 @@ import { quoteWithInterest } from '../../../mocks/fixtures/quotes'
 import { fieldProblems, problems, validationFailed } from '../../../mocks/fixtures/problems'
 import { problemResponse } from '../../../mocks/handlers/paymentPlans'
 import { server } from '../../../mocks/server'
+import { createExampleCustomer } from '../../../test/customer'
 import { deferred } from '../../../test/deferred'
 import { CustomerPage } from './CustomerPage'
 
@@ -33,6 +34,7 @@ async function open() {
       <CustomerPage />
     </StrictMode>,
   )
+  await createExampleCustomer(user)
   await screen.findByRole('rowheader', { name: 'Loan 2' })
   await user.click(button('Take a new loan'))
   return user
@@ -61,7 +63,7 @@ async function toSummary(user: User, amount = '300') {
 function loanRequests() {
   const sent: { key: string | null; requester: string | null; body: unknown }[] = []
   server.events.on('request:start', ({ request }) => {
-    if (request.method === 'POST') {
+    if (request.method === 'POST' && new URL(request.url).pathname.endsWith('/loans')) {
       const copy = request.clone()
       const headers = copy.headers
       void copy.json().then((body) =>

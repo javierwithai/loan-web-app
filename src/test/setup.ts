@@ -3,7 +3,7 @@ import { animations } from './animations'
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, vi } from 'vitest'
-import { resetLoans } from '../mocks/handlers/customer'
+import { resetCustomers } from '../mocks/handlers/customer'
 import { resetPlans } from '../mocks/handlers/paymentPlans'
 import { server } from '../mocks/server'
 
@@ -16,6 +16,9 @@ HTMLDialogElement.prototype.close = function () {
   this.dispatchEvent(new Event('close'))
 }
 
+// jsdom does not scroll.
+Element.prototype.scrollIntoView = vi.fn()
+
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' })
 })
@@ -25,7 +28,7 @@ afterEach(() => {
   server.resetHandlers()
   server.events.removeAllListeners()
   resetPlans()
-  resetLoans()
+  resetCustomers()
   animations.held = false
   vi.restoreAllMocks()
 })

@@ -3,18 +3,15 @@ import { Facts } from '../../../shared/components/Facts/Facts'
 import { Message } from '../../../shared/components/Message/Message'
 import { formatCents, formatDate } from '../../../shared/format'
 import type { User } from '../api/types'
-import type { LoadState } from '../hooks/useLoad'
+import type { Answer } from '../hooks/useCustomerData'
 
-export function CustomerDetails({ data: user, error }: Readonly<LoadState<User>>) {
-  if (error) {
+export function CustomerDetails({ data: user, error }: Answer<User>) {
+  if (error !== undefined) {
     return (
       <Message tone="error" role="alert">
         {error}
       </Message>
     )
-  }
-  if (!user) {
-    return <p role="status">Loading your details…</p>
   }
 
   return (

@@ -1,4 +1,4 @@
-import { expect, fulfillProblem, problems, QUOTES_URL, test } from './fixtures'
+import { expect, fulfillProblem, openCustomerPanel, problems, QUOTES_URL, test } from './fixtures'
 
 const LOANS_URL = '**/loan-app/v1/users/1000/loans'
 const DECISION_URL = '**/loan-app/v1/users/1000/credit-decisions*'
@@ -6,8 +6,7 @@ const DECISION_URL = '**/loan-app/v1/users/1000/credit-decisions*'
 type Page = Parameters<Parameters<typeof test>[2]>[0]['page']
 
 async function openPopup(page: Page) {
-  await page.goto('/')
-  await page.getByRole('button', { name: 'Customer', exact: true }).click()
+  await openCustomerPanel(page)
   await page.getByRole('button', { name: 'Take a new loan' }).click()
 }
 
@@ -40,8 +39,7 @@ test('takes a new loan, which appears in the list', async ({ page }) => {
 
 test('takes a loan with the keyboard, keeping focus in the popup', async ({ page }) => {
   // Opened from the keyboard: Safari gives no focus to a button that is clicked, so there would be none to give back.
-  await page.goto('/')
-  await page.getByRole('button', { name: 'Customer', exact: true }).click()
+  await openCustomerPanel(page)
   await page.getByRole('button', { name: 'Take a new loan' }).focus()
   await page.keyboard.press('Enter')
   await amountField(page).focus()
