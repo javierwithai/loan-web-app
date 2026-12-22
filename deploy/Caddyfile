@@ -1,0 +1,57 @@
+# The Caddyfile of the server (/home/claude/apps/etc/Caddyfile), with the loan web app added.
+# Lines added for the web app are marked "loan-app-web". The rest is as it was on 2026-12-22.
+{
+	admin off
+	auto_https off
+	order rate_limit before redir
+}
+:8080 {
+	# Per client IP. A request over either limit gets 429 with a Retry-After header.
+	rate_limit {
+		zone per_minute {
+			key {remote_host}
+			events 100
+			window 1m
+		}
+		# Not the files of the web apps and Swagger UI: one page load asks for more than 5 of them at once.
+		zone per_second {
+			match {
+				not path / /todo-app /todo-app/ /todo-app/index.html /todo-app/app.css /todo-app/js/* /todo-app/swagger-ui/* /loan-app-web /loan-app-web/ /loan-app-web/index.html /loan-app-web/favicon.svg /loan-app-web/assets/*
+			}
+			key {remote_host}
+			events 5
+			window 1s
+		}
+	}
+	redir /todo-app /todo-app/
+	handle /todo-app/* {
+		reverse_proxy 127.0.0.1:8081
+	}
+	redir /loan-app /loan-app/
+	handle /loan-app/* {
+		reverse_proxy 127.0.0.1:8082
+	}
+
+	# loan-app-web: the web app of the loans, built with `npm run build` (the dist/ folder).
+	# It calls the API at the relative path /loan-app, which is the block above: one address, so no CORS.
+	redir /loan-app-web /loan-app-web/
+	handle_path /loan-app-web/* {
+		root * /home/claude/apps/loan-app-web
+		# The files in assets/ have their content in their name: a changed file has a new name, so they can stay for good.
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		# The page names those files: it is asked for again each time, so a new version arrives.
+		@page path / /index.html
+		header @page Cache-Control "no-cache"
+		file_server
+	}
+
+	# The list of apps: add a link to /home/claude/apps/portal/index.html for each new one.
+	handle / {
+		root * /home/claude/apps/portal
+		file_server
+	}
+	handle {
+		respond 404
+	}
+}

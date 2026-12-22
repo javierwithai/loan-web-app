@@ -133,4 +133,26 @@ describe('Modal', () => {
 
     expect(screen.getByRole('dialog').className).toMatch(/narrow/)
   })
+
+  it('fades out at its normal size, and asks to close on Escape instead of closing at once', () => {
+    animations.held = true
+    const onClose = vi.fn()
+    const fading = (open: boolean) => (
+      <Modal title="Form" fading open={open} onClose={onClose}>
+        <p>Text</p>
+      </Modal>
+    )
+    const { rerender } = render(fading(true))
+    const dialog = screen.getByRole('dialog')
+
+    expect(fireEvent(dialog, new Event('cancel', { cancelable: true }))).toBe(false)
+    expect(onClose).toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument()
+
+    rerender(fading(false))
+    expect(dialog).toHaveAttribute('open')
+
+    act(() => endAnimation(dialog))
+    expect(dialog).not.toHaveAttribute('open')
+  })
 })

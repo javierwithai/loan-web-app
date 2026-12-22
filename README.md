@@ -31,7 +31,7 @@ Open the address it prints. By default the data is mocked, so no backend is need
 - **Only reading has been tried against a real backend.** Creating and retiring plans, quotes, credit decisions and new loans have only run against mocks. The API is described in `specs/LOAN_WEB_APP_3/spec.md` and, with the backend running, at `http://localhost:8080/loan-app/swagger-ui/index.html`.
 - **Quotes are calculated by the backend** (`specs/LOAN_WEB_APP_8/spec.md`). The app converts dollars to cents and formats the answer; the mock does not calculate, it answers the spec's example and a fixed quote.
 - **There is no login screen.** Sign-in is a cookie holding a token, and a gateway turns it into the operator header. Locally the app sends operator 1 itself.
-- **Which customer is shown** is the one chosen in the selector of the customer panel. No endpoint lists users, so the list only holds the customers created in the app since it was opened (it is lost on reload). Locally the app sends the chosen customer's id as `Requesting-User-Id` on their requests; when deployed the gateway sets that header (OPEN_QUESTIONS.md #16). Creating a customer sends operator 1 (`VITE_DEV_OPERATOR_ID`) locally, although the backend's description says that call needs no user header.
+- **Which customer is shown** is the one chosen in the selector of the customer panel. No endpoint lists users, so the list only holds the customers created in the app since it was opened (it is lost on reload). The app sends the chosen customer's id as `Requesting-User-Id` on their requests locally and, with `VITE_SEND_REQUESTING_USER=true`, in production too, where there is no gateway yet (anyone who opens the app can act as any user; OPEN_QUESTIONS.md #16). Creating a customer sends operator 1 (`VITE_DEV_OPERATOR_ID`) locally, although the backend's description says that call needs no user header.
 - **The merchant of a new loan** is `VITE_DEFAULT_MERCHANT_ID` (1), until the purchase says which merchant it is. The loan starts today.
 - **QA, staging and production URLs are placeholders** (`*.invalid`).
 - **Check [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md)** before going live, in particular CSRF protection.
@@ -91,3 +91,11 @@ e2e/            end-to-end tests
 specs/          tickets
 docs/           guides
 ```
+
+## Deploying
+
+`npm run build` makes the static app in `dist/`. In production it is served under `/loan-app-web/` (`VITE_BASE_PATH` in `.env.production`) and calls the API at the relative path `/loan-app`, so both must be reached at the same address (no CORS needed).
+
+The server already runs Caddy on port 8080 for its other apps. [deploy/Caddyfile](deploy/Caddyfile) is that server's Caddyfile (`/home/claude/apps/etc/Caddyfile`) with the web app added: it serves the files of `dist/` from `/home/claude/apps/loan-app-web` at `/loan-app-web`, and the existing `/loan-app/*` block already passes the API on to the backend. Check it against the file on the server before using it, because the server's copy may have changed. Caddy runs with `admin off`, so a change needs the Caddy process restarted, which briefly interrupts the other apps. The page that lists the apps (`/home/claude/apps/portal/index.html`) needs a link to the web app.
+
+The header `Requesting-User-Id` is sent by the app itself (`VITE_SEND_REQUESTING_USER=true` and `VITE_DEV_OPERATOR_ID=1` in `.env.production`), because there is no gateway yet. That gives no protection: anyone who opens the app can act as any user, including the operator (OPEN_QUESTIONS.md #1, #2 and #16).
