@@ -19,12 +19,14 @@ The QA, staging and production URLs in the `.env.*` files are placeholders (`*.i
 | `VITE_APP_ENV` | Environment name |
 | `VITE_API_BASE_URL` | Backend base URL, including the `/loan-app` context path |
 | `VITE_ENABLE_MOCKS` | `true` to serve mocked API responses in the browser |
+| `VITE_BASE_PATH` | Optional, read by `vite.config.ts` only: the path the built app is served from, with slashes at both ends (production: `/loan-app-web/`). Left out, the root of the site |
 | `VITE_DEFAULT_MERCHANT_ID` | The merchant of the loans taken in the app. Required |
-| `VITE_DEV_OPERATOR_ID` | Optional, development and test only: sent as `Requesting-User-Id` in place of the gateway |
+| `VITE_SEND_REQUESTING_USER` | Optional, `true` to make the app send `Requesting-User-Id` itself (the chosen customer's id, or the operator's) where there is no gateway. Always on in development and test. Anyone who opens the app can then act as any user: only for a deployment with no login |
+| `VITE_DEV_OPERATOR_ID` | Optional: the operator sent as `Requesting-User-Id` on the operator's requests. Development and test, or where `VITE_SEND_REQUESTING_USER` is `true` |
 
 ## Sign-in and the local backend
 
-Sign-in is a cookie holding a token. A gateway in QA, staging and production reads it and sets the operator header; the app sends the cookie and never reads it.
+Sign-in is a cookie holding a token. A gateway in QA, staging and production reads it and sets the operator header; the app sends the cookie and never reads it. Until there is a gateway, production has `VITE_SEND_REQUESTING_USER=true`, so the app names the user itself; that is no protection, because anyone can send any id.
 
 In development the dev server proxies `/loan-app` to `http://localhost:8080`. To use the real local backend instead of mocks, put `VITE_ENABLE_MOCKS=false` in `.env.development.local`. For another address, set `BACKEND_PROXY_TARGET` in the shell that runs the dev server.
 

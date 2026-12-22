@@ -14,7 +14,7 @@ describe('parseEnv', () => {
       apiBaseUrl: 'https://api.example.test',
       enableMocks: false,
       defaultMerchantId: '1',
-      local: false,
+      sendsRequestingUser: false,
     })
   })
 
@@ -36,17 +36,23 @@ describe('parseEnv', () => {
     expect(parseEnv(source).devOperatorId).toBe('1')
   })
 
-  it.each(['qa', 'staging', 'production'])('rejects a stand-in operator in %s', (appEnv) => {
+  it.each(['qa', 'staging', 'production'])('rejects a stand-in operator in %s unless the app sends the user itself', (appEnv) => {
     const source = { ...valid, VITE_APP_ENV: appEnv, VITE_DEV_OPERATOR_ID: '1' }
     expect(() => parseEnv(source)).toThrow('must not be set')
+    expect(() => parseEnv({ ...source, VITE_SEND_REQUESTING_USER: 'false' })).toThrow('must not be set')
   })
 
-  it.each(['development', 'test'])('stands in for the gateway on the customer requests in %s', (appEnv) => {
-    expect(parseEnv({ ...valid, VITE_APP_ENV: appEnv }).local).toBe(true)
+  it.each(['development', 'test'])('sends the user itself in %s', (appEnv) => {
+    expect(parseEnv({ ...valid, VITE_APP_ENV: appEnv }).sendsRequestingUser).toBe(true)
   })
 
-  it.each(['qa', 'staging', 'production'])('leaves the customer header to the gateway in %s', (appEnv) => {
-    expect(parseEnv({ ...valid, VITE_APP_ENV: appEnv }).local).toBe(false)
+  it.each(['qa', 'staging', 'production'])('leaves the header to the gateway in %s', (appEnv) => {
+    expect(parseEnv({ ...valid, VITE_APP_ENV: appEnv }).sendsRequestingUser).toBe(false)
+  })
+
+  it.each(['qa', 'staging', 'production'])('sends the user itself in %s when asked to, with the operator', (appEnv) => {
+    const source = { ...valid, VITE_APP_ENV: appEnv, VITE_SEND_REQUESTING_USER: 'true', VITE_DEV_OPERATOR_ID: '1' }
+    expect(parseEnv(source)).toMatchObject({ sendsRequestingUser: true, devOperatorId: '1' })
   })
 
   it.each(['staging', 'production'])('rejects mocks in %s', (appEnv) => {

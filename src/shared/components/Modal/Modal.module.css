@@ -46,15 +46,19 @@
 }
 
 .confirmation[open],
+.fading[open],
 .full[open],
 .full :is([role='alert'], [role='status']) {
   animation: appear var(--duration-enter) ease-out;
 }
 
 .confirmation::backdrop,
+.fading::backdrop,
 .full::backdrop {
   animation: fade-in var(--duration-enter) ease-out;
 }
+
+/* A popup that fades has `fading`, `full` or `confirmation`; the keyframes are shared. */
 
 /* Not `inert`: the focus has to be inside for the browser to give it back when the popup closes. */
 .closing[open] {
@@ -101,6 +105,8 @@
 @media (prefers-reduced-motion: reduce) {
   .confirmation[open],
   .confirmation::backdrop,
+  .fading[open],
+  .fading::backdrop,
   .full[open],
   .full :is([role='alert'], [role='status']) {
     animation: none;

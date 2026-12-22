@@ -54,7 +54,7 @@ function buildHeaders({ body, asOperator, asCustomer, idempotencyKey }: RequestO
   if (asOperator && env.devOperatorId) {
     headers.set('Requesting-User-Id', env.devOperatorId)
   }
-  if (asCustomer && env.local) {
+  if (asCustomer && env.sendsRequestingUser) {
     headers.set('Requesting-User-Id', asCustomer)
   }
   if (idempotencyKey !== undefined) {

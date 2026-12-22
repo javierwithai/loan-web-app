@@ -97,7 +97,7 @@ export function PaymentPlansPage() {
           onClose={() => setAsked({ plan: asked.plan, open: false })}
         />
       )}
-      <Modal title="New plan" open={creating} onClose={() => setCreating(false)}>
+      <Modal title="New plan" fading open={creating} onClose={() => setCreating(false)}>
         <CreatePlanForm onCreated={created} />
       </Modal>
     </>

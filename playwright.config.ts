@@ -50,8 +50,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    // A development build without the in-browser mocks: each test serves the mock API itself.
-    command: `npx vite build --mode development --outDir ${app} && npx vite preview --outDir ${app} --port ${port} --strictPort`,
+    // A development build without the in-browser mocks: each test serves the mock API itself. The preview has the same
+    // mode, or it would read .env.production and serve the app under that file's base path.
+    command: `npx vite build --mode development --outDir ${app} && npx vite preview --mode development --outDir ${app} --port ${port} --strictPort`,
     // Set here so that a developer's own .env.*.local files cannot change the test build.
     env: {
       VITE_APP_ENV: 'development',
